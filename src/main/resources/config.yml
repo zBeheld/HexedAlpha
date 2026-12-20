@@ -1,0 +1,1809 @@
+# ============================================================================
+#  HexedAlpha configuration
+# ----------------------------------------------------------------------------
+#  Every value here defaults to the plugin's original hardcoded behaviour, so a
+#  fresh config changes nothing. Edit and run /hexreload to hot-apply.
+#
+#  Cooldowns and durations are in SECONDS unless a key says *-ticks (20 ticks =
+#  1 second). Messages use MiniMessage formatting (<red>, <bold>, <gradient>, ...).
+# ============================================================================
+
+# Schema version. Bumped when a shipped DEFAULT changes; the plugin then updates an
+# existing config.yml in place, touching only values you have not customised.
+config-version: 7
+
+# The hex crystals: PDC-tagged candles the altar consumes to forge a weapon. The INGREDIENTS are in
+# code (HexRecipes.registerCrystals) rather than here - parsing materials and a shape string at runtime
+# would add a lot of failure surface to a table that almost never changes.
+crystals:
+  enabled: true
+  yield: 1                   # crystals produced per craft
+
+recipes:
+  # Direct hex-weapon crafting, bypassing crystals and the altar entirely. OFF by default: every hex
+  # shipped with one of these, which made the whole crystal-and-altar route optional. Turn it on to
+  # obtain weapons for testing without a working altar (the altar lives in SmpUtils, a second plugin).
+  # Switching it back off actively REMOVES the recipes, so they do not linger in recipe books.
+  direct-weapons: false
+
+mythic-anvil:
+  display-scale: 0.7         # the floating input items; was 0.35 and read as specks from a distance
+  display-view-range: 2.5    # a MULTIPLIER on 64 blocks, not a distance
+  broadcast-forge-sound: true   # every player in the world hears the forge begin, at full volume
+  broadcast-forge-message: true # a chat line that deliberately does NOT name the hex being forged
+
+hexes:
+  strength:
+    enabled: true
+    weapon:
+      # Tooltip frame from resource pack v1.8. Blank = the vanilla tooltip.
+      tooltip-style: "hexedalpha:strength"
+    abilities:
+      titan-edge:                # any pickaxe you HOLD gains Efficiency while the sword is carried
+        enabled: true
+        level: 10
+      hero-of-the-village:       # amplifier 254 renders as level 255
+        enabled: true
+        amplifier: 254
+      heavy_blow:
+        cooldown-seconds: 90
+        arm-seconds: 10
+        armor-ignore: 0.45       # fraction of the target's armour reduction bypassed
+      passives:
+        streak-interval: 3       # every Nth landed hit deals the bonus
+        streak-bonus: 2.0        # flat extra damage, applied before Bloodied scaling
+      bloodied:                # your blows grow stronger as your health falls
+        cooldown-seconds: 60
+        duration-seconds: 10
+        max-bonus: 0.8         # damage multiplier at 0 health; 0.8 = up to +80%
+      strength_hex:            # Stalker (player tracking) — no cooldown; charges are the limit
+        duration-seconds: 60
+        line-length: 8.0         # how far the pointer extends, in blocks
+        line-points: 12          # particles per draw
+        respect-concealment: true # sneaking, pumpkins, mob heads and invisibility break the trail
+      unbowed:                 # curse: the hex will not suffer a totem
+        enabled: true
+        on-pickup: drop        # drop | block-only  (block-only keeps totems already carried)
+
+  ice:
+    enabled: true
+    weapon:
+      # Tooltip frame from resource pack v1.8. Blank = the vanilla tooltip.
+      tooltip-style: "hexedalpha:ice"
+    abilities:
+      icecutter:                 # /icecutter - permanent Silk Touch on the held pickaxe
+        enabled: true
+        cooldown-seconds: 300
+      ice_hex:                 # Freeze-on-hit
+        cooldown-seconds: 30
+        freeze-seconds: 5
+        passive-radius: 1.5
+        trail-particles: 2      # snow crumbs per step pass; 0 disables the walking trail
+      rimeguard:               # ice dome (sneak + swap-hands / F)
+        cooldown-seconds: 90
+        duration-seconds: 6         # how long the dome stands if its layers are never broken
+        radius: 2.5                 # dome radius in blocks; panels sit on this sphere
+        layers: 5                   # melee hits the dome absorbs before it shatters early
+        freeze-seconds: 5           # how long nearby players are frozen solid by the cast
+        freeze-radius: 6.0          # who gets caught by the cast
+        freeze-damage: false        # true lets the vanilla freeze tick deal its 1 HP / 2s
+      preserved:               # curse: the weapon preserves you, and you tire faster for it
+        enabled: true
+        saturation-multiplier: 0.5   # fraction of normal saturation food grants while carried
+
+  sculk:
+    enabled: true
+    weapon:
+      # Tooltip frame from resource pack v1.8.  Border animates. Blank = the vanilla tooltip.
+      tooltip-style: "hexedalpha:sculk"
+    abilities:
+      scan:                      # reveal enemies through walls; you light up too
+        enabled: true
+        cooldown-seconds: 20
+        duration-seconds: 4
+        range: 25.0
+        show-health: true
+        caster-glows: true       # the cost — turning this off removes the drawback
+      sculk_sphere:
+        cooldown-seconds: 90
+        radius: 7.5
+        duration-seconds: 8
+      sculk_blackhole:
+        cooldown-seconds: 60
+        # Pull strength is distance-scaled and bottoms out at 0.10/tick at the rim whatever this is,
+        # so a wider field does not pull harder far out - it just reaches further, weakly.
+        pull-radius: 25.0
+      lightbound:                # curse: the blade is dulled wherever it can be seen
+        enabled: true
+        damage-penalty: 3.0      # flat melee damage removed while lit (3.0 = 1.5 hearts)
+        block-light: 10          # torch/lantern light at your feet that binds you; any world, any hour
+        sky-light: 12            # daytime overworld skylight that binds you; night and the Nether/End never do
+        symbol: "◆"              # action-bar marker — change it if your font renders a box
+        sound: true              # a shriek when the curse takes hold, and again when it lifts
+
+  speed:
+    enabled: true
+    weapon:
+      # Tooltip frame from resource pack v1.8. Blank = the vanilla tooltip.
+      tooltip-style: "hexedalpha:speed"
+    abilities:
+      speed_dash:
+        cooldown-seconds: 30
+      backstab:
+        cooldown-seconds: 30
+        range: 20
+        damage-multiplier: 1.5
+      ghost_mode:              # vanish completely — armor and particles included
+        cooldown-seconds: 90
+        duration-seconds: 3
+        speed-amplifier: 6     # Speed VII   (amplifier is level - 1)
+        jump-amplifier: 2      # Jump Boost III
+      passives:                # the scout kit — no cooldowns, no action-bar slots
+        enabled: true
+        wayfarer:              # whatever you ride moves faster
+          enabled: true
+          vehicle-bonus: 0.3   # +30% vehicle speed
+          max-velocity: 2.0    # hard cap for boats and minecarts
+
+  creeper:
+    enabled: true
+    weapon:
+      # Tooltip frame from resource pack v1.8. Blank = the vanilla tooltip.
+      tooltip-style: "hexedalpha:creeper"
+    abilities:
+      stab:
+        cooldown-seconds: 40
+        damage: 6.0
+      detonation:
+        cooldown-seconds: 30
+
+  fulminare:
+    enabled: true
+    weapon:
+      # Tooltip frame from resource pack v1.8.  Border animates. Blank = the vanilla tooltip.
+      tooltip-style: "hexedalpha:fulminare"
+    abilities:
+      eye_of_storm:
+        cooldown-seconds: 45
+        radius: 6.0
+        duration-seconds: 10
+      thundering_ascent:
+        cooldown-seconds: 60
+        slam-damage: 9.0
+
+  altum:
+    enabled: true
+    weapon:
+      # Tooltip frame from resource pack v1.8. Blank = the vanilla tooltip.
+      tooltip-style: "hexedalpha:altum"
+    abilities:
+      rising_tide:               # heal yourself, mend allies, blind foes; instant, no zone
+        enabled: true
+        cooldown-seconds: 60
+        radius: 12.0
+        self-heal: 6.0           # 3 hearts, instant
+        ally-regen-amplifier: 1  # Regeneration II
+        ally-regen-seconds: 8
+        enemy-blind-seconds: 5
+        cast-pulse: true         # one-shot outward pulse showing reach; not a persistent ring
+      lifeline:                  # tether an ally; take a share of their damage, heal them
+        enabled: true
+        cooldown-seconds: 60
+        duration-seconds: 12
+        target-range: 12.0
+        break-range: 20.0
+        redirect-fraction: 0.35  # share of their damage you absorb
+        tether-heal: 0.5         # HP per second healed to the ally
+        min-health: 4.0          # tether snaps rather than take you below this
+      typhoon:
+        # Sneak + left click TWICE. A single click is unassigned: Typhoon used to fire on one, which
+        # is easy to hit by accident while mining or fighting.
+        double-click-ms: 400                   # vortex that drags foes in and hurls them skyward
+        enabled: true
+        cooldown-seconds: 60
+        range: 25.0
+        radius: 6.0              # visual funnel radius
+        height: 6.0              # funnel height and the vertical band victims are caught in
+        suck-radius: 8.0         # horizontal catch radius (a true circle, not the scan box)
+        suck-duration-ticks: 38
+        suck-damage: 0.5         # per pulse; 5 pulses land over a full 38-tick cast
+        suck-damage-interval: 8
+        pull-strength: 0.6       # falls off with distance; rim victims drift, centre victims are held
+        swirl-strength: 0.4
+        rise-per-tick: 0.18
+        max-rise: 5.0
+        rise-velocity-cap: 0.5
+        spike-damage: 5.0        # 2.5 hearts, ignores armour
+        spike-power: 3.0         # 2.0-2.5 is probably the range you want; see the notes
+        ring-points: 36          # particles per funnel layer
+        ring-layers: 6
+        ring-models:             # resource-pack item models; without the pack these are glass blocks
+          - whirlpool_ring1
+          - whirlpool_ring2
+          - whirlpool_ring3
+        strips-effects:          # torn off the first time the vortex catches them
+          - STRENGTH
+      quickening:                # crouch repeatedly near crops to fertilise them, as bone meal does
+        enabled: true            # no cooldown by design: blocks-per-pass is the only throttle
+        radius: 5.0
+        blocks-per-pass: 3
+        shift-count: 3           # crouches needed to fire
+        shift-window-seconds: 2.0
+        materials:               # add OAK_SAPLING and friends here if you want trees included
+          - WHEAT
+          - CARROTS
+          - POTATOES
+          - BEETROOTS
+          - NETHER_WART
+          - SWEET_BERRY_BUSH
+          - COCOA
+      passives:
+        enabled: true
+        projectile-reduction: 1.0  # 1.0 = full immunity, 0.5 = half projectile damage
+        aqua-regen-amplifier: 0
+        tidal-mending-radius: 8.0
+        drowned-lung: true
+      parched:                   # curse: away from water, you weaken while the blade is held
+        enabled: true
+        weakness-1-seconds: 60
+        weakness-2-seconds: 120
+
+  sanguis:
+    enabled: true
+    weapon:                      # the forged Bloodletter's appearance
+      # Needs a resource pack supplying assets/minecraft/items/bloodletter.json. Leave BLANK ("") for
+      # vanilla sword appearance on a server without the pack.
+      item-model: "minecraft:bloodletter"
+      # Tooltip frame from resource pack v1.8.  Border animates. Blank = the vanilla tooltip.
+      tooltip-style: "hexedalpha:sanguis"
+    abilities:
+      blood_surge:               # instant burst; spends the whole bank
+        enabled: true
+        cooldown-seconds: 16
+        min-blood: 10
+        damage-min: 2.4          # 1.2 hearts raw at min-blood; ~0.9 through full Prot IV
+        damage-max: 10.0         # 5 hearts raw at a full bank; ~3.8 through full Prot IV
+        reach-min: 3.2
+        reach-max: 5.0
+        armour-pierce: 0.7
+      heal_channel:              # convert blood to health, rooted in place
+        enabled: true
+        cooldown-seconds: 20
+        blood-per-second: 20.0
+        hearts-per-10-blood: 1.2
+        tick-interval: 5
+        min-blood-remaining: 1
+      coagulate:                 # /bottle — not an ability; no action-bar slot
+        enabled: true
+        health-cost: 5.0         # 2.5 hearts
+        health-floor: 6.0        # 3 hearts — you must END above this, so bottling needs 11.0 HP
+        cooldown-seconds: 15     # rate-limits the hit-a-cow -> heal -> bottle potion loop
+      iron-stomach:              # rot and raw flesh cost you nothing and fill you completely
+        enabled: true
+        foods:
+          - ROTTEN_FLESH
+          - SPIDER_EYE
+          - CHICKEN
+          - POISONOUS_POTATO
+          - PUFFERFISH
+        suppressed-effects:      # only ever cancelled when the cause is FOOD
+          - HUNGER
+          - POISON
+          - NAUSEA
+      passives:
+        enabled: true
+        lifesteal-ratio: 0.1667  # a sixth of melee damage dealt, healed back
+        blood-per-hit: 10.0      # per hit dealt on a player, and per hit taken from a Sanguis wielder
+        blood-per-hit-mob: 5.0   # per hit dealt on any other living entity; half the player rate
+        blood-max: 100.0
+        mark-threshold: 40       # particles from here; glow at the cap
+        clotting-floor: 1.0      # these causes cannot take you below half a heart
+        clotting-causes:
+          - WITHER
+          - POISON
+          - MAGIC
+      curse:
+        enabled: true
+        blocked-regen-reasons:
+          - SATIATED             # golden apples work; MAGIC_REGEN deliberately absent
+
+  vorax:                         # The Maw: feed it items and it gains their properties
+    enabled: true
+    weapon:
+      # Resource pack model reserved: minecraft:vorax. Blank keeps the vanilla axe.
+      item-model: ""
+      # Tooltip frame from resource pack v1.8. Blank = the vanilla tooltip.
+      tooltip-style: "hexedalpha:vorax"
+    abilities:
+      stomach:                   # what the Maw is digesting, stored ON THE WEAPON
+        # On the weapon, not the player: the whole identity is that your inventory is your build, so
+        # the build has to travel with the axe. Hand it over and the new owner inherits it.
+        enabled: true
+        max-types: 3             # a fourth feeding digests the OLDEST type away
+        max-charges: 128         # PER TYPE, not in total
+      feed:                      # shift + F - eat the off-hand stack
+        enabled: true
+        cooldown-seconds: 3
+        feed-amount: 64          # a full stack per feeding, so filling a slot takes two
+      regurgitate:               # F - bring a meal back up; each one has its own power
+        # ONLY THE SIX BLOCKS BELOW CAN BE BROUGHT UP. Every other meal is on-hit only, and the
+        # ability walks the stomach newest-first for one that can come up AND is paid for: "most
+        # recently fed" has to mean the most recent one this ability can actually use, or feeding a
+        # stack of rotten flesh would silently disarm it.
+        #
+        # Nothing is spent and no cooldown starts unless something was fired. Two of these reach into
+        # another hex, so any of them can decline.
+        #
+        # Use /maw in game to read this table without reading this file.
+        enabled: true
+        cooldown-seconds: 30
+        range: 24.0              # the beams are instant raytraces, stopped by blocks
+        fermented-spider-eye:
+          # Sickly green-purple beam.
+          enabled: true
+          cost: 16
+          poison-seconds: 25
+          amplifier: 0           # Poison I
+        blaze-rod:
+          # THE ONLY PERMANENT TERRAIN EDIT IN THE PLUGIN. Everything else reverts; this is the Maw
+          # having drunk the water, so it does not. It is gated three ways: a RegionGuard check on
+          # EVERY block, the hard cap below, and a flood fill that spreads only through water, so it
+          # cannot run away through air into the next room's pool.
+          enabled: true
+          cost: 32
+          radius: 6
+          remove-waterlogged: true
+          remove-water-plants: false   # true also clears kelp, seagrass and bubble columns
+          max-blocks: 512
+          damage: 0.0            # the beam itself does not hit; the water does
+        fire-charge:
+          # Incendium's own fireball, through its own launcher, tinted dark red so it reads as the
+          # Maw's. NO HEAT AND NO CINDER: those are Incendium's economy, and feeding another hex's
+          # meter from here would be a quiet cross-hex dependency.
+          enabled: true
+          cost: 8
+          damage: 3.0            # 1.5 hearts, through armour
+        prismarine-shard:
+          # An elder guardian's laser, drawn with a real guardian: invisible, silent, AI-less,
+          # invulnerable and removed after 20 ticks. There is no API for "draw a guardian beam".
+          enabled: true
+          cost: 16
+          fatigue-seconds: 15
+          amplifier: 2           # Mining Fatigue III
+        tnt:
+          # Creeper's Stab Shot, through Creeper's own entry point, so the trench, the surface blast,
+          # the damage clamp and the terrain rules are one implementation and not two.
+          #
+          # THEN THE MAW BREAKS: Feed, Regurgitate and Gorge all locked. The hex is out of action,
+          # not merely unable to spit again, which is the price of borrowing another hex's strongest
+          # cast for 128 charges.
+          enabled: true
+          cost: 128
+          break-cooldown-seconds: 900
+        pointed-dripstone:
+          # AT THESE DEFAULTS THE BLEED IS TEN HEARTS OVER 25 SECONDS, a full health bar, and it
+          # ignores armour. That is why the interval and the per-tick amount are both here. Do not
+          # make it faster than one tick a second without meaning to.
+          #
+          # It is a session rather than vanilla Poison, so it can finish someone and cannot be
+          # reduced; milk-cures is therefore the only counterplay, and turning it off leaves the
+          # bleed genuinely uncurable.
+          enabled: true
+          cost: 48
+          damage: 3.0            # the hit itself, normal damage
+          dot-seconds: 25
+          tick-damage: 2.0       # 1 heart, through armour
+          tick-interval-ticks: 50
+          milk-cures: true
+      gorge:                     # double sneak - everything at once, then nothing
+        enabled: true
+        cooldown-seconds: 90
+        duration-seconds: 6
+        damage-per-type: 0.10    # a MULTIPLIER per distinct stored type, so 3 types is +30%
+        double-sneak-ms: 400
+      scavenger:                 # passive: kills top the Maw back up
+        enabled: true
+        charges-per-kill: 2      # added to EVERY stored type, capped
+      compost:                   # utility: junk becomes bone meal
+        enabled: true
+        items-per-bonemeal: 7    # the remainder is kept as a counter on the weapon
+        junk:
+          - WHEAT_SEEDS
+          - BEETROOT_SEEDS
+          - MELON_SEEDS
+          - PUMPKIN_SEEDS
+          - POISONOUS_POTATO
+          - KELP
+          - DEAD_BUSH
+          - SHORT_GRASS
+      hunger:                    # curse: an empty Maw eventually eats something of yours
+        # It only ever takes from the whitelist below, never your gear, and it warns a minute first:
+        # a curse that takes a stack with no notice is indistinguishable from a bug. The clock resets
+        # on any Feed.
+        enabled: true
+        starve-minutes: 10
+        warn-seconds: 60
+        starve-damage: 4.0       # if you are carrying none of the blocks below
+        blocks:
+          - DIRT
+          - COBBLESTONE
+          - COBBLED_DEEPSLATE
+          - NETHERRACK
+          - GRAVEL
+          - SAND
+          - ANDESITE
+          - DIORITE
+          - GRANITE
+          - TUFF
+    # The feed table. Behaviours are code-defined (igniting, blinking, exploding and freezing are not
+    # variations on one parameter), but every entry can be switched off and retuned here.
+    feed:
+      BLAZE_ROD:
+        enabled: true
+        ignite-ticks: 60         # on hit
+      SLIME_BALL:
+        enabled: true
+        knockback: 1.5
+      ENDER_PEARL:
+        enabled: true
+        every-nth-hit: 3         # blink behind the target
+      SPIDER_EYE:
+        enabled: true
+        duration-ticks: 60
+      FERMENTED_SPIDER_EYE:
+        enabled: true
+        duration-ticks: 60
+      GUNPOWDER:
+        enabled: true
+        every-nth-hit: 3
+        damage: 3.0              # on-hit blast; never damages terrain
+        radius: 2.0
+      TNT:
+        enabled: true            # nothing on hit; it is the regurgitation that matters
+      COBWEB:
+        enabled: true
+        duration-ticks: 20       # Slowness II on hit
+      OBSIDIAN:
+        enabled: true
+        bonus-damage: 1.0
+      AMETHYST_SHARD:
+        enabled: true
+        bonus-damage: 1.0
+      ICE:
+        enabled: true
+        freeze-ticks: 40
+      PACKED_ICE:
+        enabled: true
+        freeze-ticks: 60
+      BLUE_ICE:
+        enabled: true
+        freeze-ticks: 80
+      GLOWSTONE_DUST:
+        enabled: true
+        duration-ticks: 80
+      ECHO_SHARD:
+        enabled: true
+        duration-ticks: 40
+      ROTTEN_FLESH:
+        enabled: true
+        duration-ticks: 60       # Hunger II; players only, a mob has no food bar
+      PRISMARINE_SHARD:
+        enabled: true
+        bonus-damage: 2.0        # only against a target in water or rain
+      FIRE_CHARGE:
+        enabled: true
+        ignite-ticks: 40         # on hit
+      POINTED_DRIPSTONE:
+        enabled: true
+        bonus-damage: 1.0        # on hit; the bleed is in the regurgitate block
+  persona:                       # The Masks: three stances, six abilities, one sword
+    enabled: true
+    weapon:
+      # Resource pack model reserved: minecraft:persona. Blank keeps the vanilla sword.
+      item-model: ""
+      # Tooltip frame from resource pack v1.8. Blank = the vanilla tooltip.
+      tooltip-style: "hexedalpha:persona"
+    abilities:
+      mask:                      # F cycles Tragedy, Comedy, Silence
+        # The mask shown above the holder FOLLOWS them rather than riding them as a passenger.
+        # Vanilla refuses to start a glide while something is riding you, so a mounted mask would
+        # quietly cost every Persona holder their elytra. From outside the two look identical.
+        enabled: true
+        switch-cooldown-ticks: 40
+        double-sneak-ms: 400
+        text-fallback: false     # true swaps the item model for a plain coloured glyph
+        height-offset: 0.45      # blocks above the eyes
+        scale: 0.55
+        # Resource pack models reserved. Blank shows the vanilla stand-in item for each face
+        # (wither skeleton skull, jack o lantern, carved pumpkin).
+        model-tragedy: ""
+        model-comedy: ""
+        model-silence: ""
+      applause:                  # the resource: 0..100, earned by landing hits
+        # Not persisted. It is combat momentum, and a fight does not survive a relog.
+        enabled: true
+        max: 100
+        per-melee-hit: 10
+        per-ability-hit: 5
+        bar-color: "#F4F1DE"
+        bar-font: "hexedalpha:meter"
+      transitions:               # changing face with enough Applause is itself a move
+        enabled: true
+        transition-cost: 30
+        # The two "next hit" transitions need a shelf life. Without one a player could bank a
+        # guaranteed crit indefinitely and open a fight with it an hour later.
+        pending-window-seconds: 10
+        crit-bonus: 0.50         # Comedy to Tragedy
+        pierce: 0.30             # Silence to Tragedy
+        heal: 4.0                # Tragedy to Silence
+        speed-seconds: 3         # Silence to Comedy
+        resistance-seconds: 2    # Comedy to Silence
+        # Tragedy to Comedy cleanses instead, judged by each effect's own vanilla category.
+      tragedy:                   # mask passive: hit harder, get hit harder
+        enabled: true
+        damage-dealt-bonus: 0.10
+        damage-taken-bonus: 0.10
+      comedy:                    # mask passive: Speed I
+        # Refreshed as a short effect rather than applied permanently and removed on unequip:
+        # removing Speed outright would also strip a beacon's or a potion's, which is not this
+        # hex's to take. It lapses about two seconds after the blade leaves your hand.
+        enabled: true
+      silence:                   # mask passive: stand your ground
+        enabled: true
+        armour: 2.0
+        knockback-resistance: 0.2
+      lament:                    # Tragedy, shift + F
+        enabled: true
+        cooldown-seconds: 25
+        window-seconds: 6
+        bonus: 0.50
+        recoil-fraction: 0.25    # of the damage DEALT, taken as true damage one tick later
+      final_act:                 # Tragedy, double sneak
+        enabled: true
+        cooldown-seconds: 90
+        health-fraction: 0.30    # only usable at or below this share of max health
+        duration-seconds: 5
+        lifesteal: 0.30
+      pratfall:                  # Comedy, shift + F
+        enabled: true
+        cooldown-seconds: 30
+        range: 12.0
+      punchline:                 # Comedy, double sneak
+        enabled: true
+        cooldown-seconds: 45
+        range: 16.0
+        window-seconds: 10       # how long the mark waits for their next cast
+        extra-cooldown-ms: 5000
+        slowness-seconds: 3      # the fallback when the target carries no hex at all
+      hush:                      # Silence, shift + F
+        enabled: true
+        cooldown-seconds: 60
+        radius: 4.0
+        duration-seconds: 3
+      stillness:                 # Silence, double sneak
+        enabled: true
+        cooldown-seconds: 30
+        parry-ticks: 20
+        knockback: 1.2
+      costume_box:               # utility: three armour sets kept on the blade
+        # Every exchange is a SWAP of the real items. A box that stored copies would mint a free
+        # duplicate of a player's gear the first time they equipped one.
+        enabled: true
+        combat-lockout-seconds: 10
+      typecast:                  # curse: a face worn too long sets
+        enabled: true
+        typecast-seconds: 60
+        lock-seconds: 20
+  augurium:                      # The Omen: blades, public marks, and a fate you share
+    enabled: true
+    weapon:
+      # Resource pack model reserved: minecraft:the_omen. Blank keeps the vanilla sword.
+      item-model: ""
+      # Tooltip frame from resource pack v1.8.  Border animates. Blank = the vanilla tooltip.
+      tooltip-style: "hexedalpha:augurium"
+    abilities:
+      shadow_daggers:            # F - three homing blades: slow, blind, 2.5 hearts unreduced
+        # THE WHOLE THROW OR NOTHING. A blade that lands on its own slows and blinds and deals no
+        # damage at all. Every blade of one throw in one target pays out full-volley.true-damage,
+        # once, through armour.
+        #
+        # THAT IS WHY THEY HOME. A straight fan lands one blade in three on a single target past
+        # point-blank range, so the condition would otherwise be unreachable and the cooldown below
+        # would be a pure nerf. The two halves of this ability hold each other up.
+        #
+        # The old one-dagger-per-target cap is GONE, and nothing stacks in its absence: there is no
+        # per-dagger damage left to stack, and the payoff lands once however many blades arrive.
+        #
+        # The throw is SUB-STEPPED along its path. At 1.8 blocks a tick with a 0.4 hitbox a single
+        # sample per tick would leave 1.0 blocks of unchecked path between samples: wide enough to
+        # pass through a one-block wall and through a player standing in the gap.
+        enabled: true
+        cooldown-seconds: 30
+        dagger-count: 3
+        spread-degrees: 12       # between neighbouring daggers; the fan is centred on your aim
+        speed: 1.8               # blocks per tick
+        range: 24.0
+        hitbox: 0.4
+        damage: 0.0              # PER DAGGER, zero by design. Raise to arm partial volleys again.
+        slow-ticks: 60           # Slowness II
+        blind-ticks: 40          # Blindness
+        dagger-model: ""         # e.g. "hexedalpha:shadow_dagger" once the pack has it
+        full-volley:
+          # Paid once, on the hit that brings one target's tally up to dagger-count.
+          #
+          # ARMOUR, RESISTANCE AND ABSORPTION CANNOT REDUCE IT. This is the same 2.5 hearts the
+          # tooltip always showed and a much heavier hit than it was: as ordinary damage, netherite
+          # and Protection IV divided it by about five before it landed. Ill Omen does not amplify
+          # it, and nothing else that reads a damage event can either, because it is written straight
+          # to health. Speculum can still reflect it.
+          enabled: true
+          true-damage: 5.0       # 2.5 hearts, unreduced. Set 2.5 here for 1.25 hearts instead.
+        homing:
+          # Each blade hunts from WHERE IT IS rather than from the caster, and the first one to
+          # lock on sets the focus the others prefer. That second half is not decoration: blades
+          # chasing independently converge on the aimed foe anyway when two stand 2 blocks or more
+          # apart, and lose the whole payoff when two stand about a block apart, because one blade
+          # takes the wrong body and 2 of 3 pays nothing. With the focus that cluster takes a full
+          # volley, though on whichever of the two bodies the first blade reached.
+          #
+          # AIM STILL MATTERS. lock-degrees is measured off the blade's own heading: a foe 30
+          # degrees off your crosshair is chased, one standing beside you as you throw is not, and a
+          # throw aimed 60 degrees wide still loses the volley. Terrain still stops a blade dead,
+          # which is the counterplay homing does not take away.
+          #
+          # Set enabled false for the old straight fan, and expect the payoff to stop being paid.
+          enabled: true
+          radius: 10.0           # searched around each dagger, every tick
+          lock-degrees: 45       # further off its heading than this is never acquired
+          turn-degrees: 25       # per tick; 25 at 1.8 blocks a tick is a 4.1 block turn radius
+      hubris:                    # shift + F - their next ability or golden apple turns on them
+        # A CONDITIONAL, and the target is told so in four different ways: a title, a sound, a glyph
+        # over their head and a countdown on their bar. That is not a concession. Hubris never fires
+        # at all if they simply stop casting and stop eating apples, so hiding the condition would
+        # delete the counterplay rather than add suspense. There is no penalty for it expiring.
+        enabled: true
+        cooldown-seconds: 40
+        target-range: 24.0
+        duration-seconds: 20
+        backfire-damage: 6.0     # 3 hearts of true damage when the omen comes true
+        alert-title: true        # the big title and sound to the target when marked
+        glyph: "☿"
+      doom:                      # shift + double left click - destiny bond: if you fall, they fall
+        # The one thing in the hex that CANNOT be played around, which is exactly why its target is
+        # told: the only answer is to keep the caster alive, and nobody does that by accident.
+        #
+        # EXCLUDED DEATHS matter more than they look. A Doom that fired on /kill would be a
+        # one-sided execution for anyone with command access, and one that fired on the border or a
+        # suicide would reward the caster for throwing themselves away. VOID is deliberately NOT
+        # excluded: being knocked into the void is a thing an opponent can do to you.
+        enabled: true
+        cooldown-seconds: 300
+        double-click-ms: 350
+        target-range: 24.0
+        duration-seconds: 60
+        boss-immune: true        # the dragon, the Wither and the Warden cannot be bound
+        ignore-totems: false     # true = a totem cannot save the doomed target
+        excluded-death-causes:   # your death by these collects nothing
+          - KILL
+          - SUICIDE
+          - WORLD_BORDER
+        # THE ANTI-DODGE. Without this the counterplay to being doomed is to log out, wait for the
+        # caster to die and come back untouched. A doomed player who quits leaves a claim ticket on
+        # themselves; a caster who dies while they are away stamps their own record; the two are
+        # matched on the target's next join. Both halves are needed, because an offline player's
+        # data can be READ but never written.
+        pending-expiry-hours: 24
+        broadcast-death: true    # a line to everyone within 64 blocks of either party
+        glyph: "☠"
+      ill_omen:                  # passive - whoever you mark takes more from everyone
+        # Tracked by WHO afflicted whom, never by reading potion effects. Slowness and Blindness
+        # come from witches, cave spiders, an ally's splash potion and half the other hexes, and
+        # "foes you have slowed" has to mean you.
+        #
+        # Never stacks. A target under your daggers AND your Doom is still +10%, and two Omen
+        # holders marking the same player do not add up either.
+        enabled: true
+        damage-taken-bonus: 0.10 # +10% from ALL sources: you, your allies, mobs, the fall
+      windless_fate:             # curse - the wind will not carry one who is marked by fate
+        # Both hands are checked. A wind charge throws from either, so a main-hand-only curse is
+        # bypassed by moving the stack across, which is one keypress.
+        #
+        # Using one is blocked; holding, picking up and trading them is not. Other people's charges
+        # still shove you, dispensers still work, and the mace's Wind Burst is an enchantment rather
+        # than a charge and never comes through here at all.
+        enabled: true
+  hasta:                         # The Lance: three moves and a curse
+    enabled: true
+    weapon:
+      # Resource pack model reserved: minecraft:hasta. Blank keeps the vanilla spear.
+      item-model: ""
+      # Tooltip frame from resource pack v1.8. Blank = the vanilla tooltip.
+      tooltip-style: "hexedalpha:hasta"
+    abilities:
+      bank:                      # F - store your speed, press again to spend it
+        # Released ALL AT ONCE: one setVelocity, scaled by what was banked.
+        #
+        # The first version's bug was not that it was an impulse, it was that the impulse was
+        # speed/20 (a sprint banked 0.28 blocks per tick), which travels 0.7 blocks. Sized properly,
+        # one throw covers about 9 blocks off a sprint, 12 off a gallop and 20 off an elytra dive.
+        #
+        # LIFT IS LOAD-BEARING. Ground friction is roughly 0.6 per tick where air drag is 0.91, so a
+        # flat release never gets off the floor: a 2.5 impulse covers 6 blocks flat and 19 with the
+        # lift below. Aiming downward still sends you down, because the lift is added to your look
+        # direction rather than replacing it.
+        enabled: true
+        cooldown-seconds: 20     # starts on the RELEASE; storing is free
+        min-bps: 4.5             # walking is 4.3 and sprinting 5.6, so you must actually be running
+        hold-seconds: 10         # how long a store waits to be spent before it lapses
+        min-impulse: 0.85        # blocks per tick at min-bps
+        per-bps: 0.055           # how much the impulse grows per banked block per second
+        max-impulse: 2.6
+        lift: 0.35               # see above; drop this to zero and the dash stops working
+        fall-immune-seconds: 3
+      harpoon:                   # shift + F - hook them and drag them onto your point
+        # PULL-TICKS TIMES PULL-SPEED MUST EXCEED RANGE MINUS STOP-DISTANCE. Those two multiplied
+        # are the furthest anyone can be dragged, so when their product drops below what the throw
+        # can reach, the hook catches people it cannot bring in: the pull times out in mid-air, the
+        # damage lands, and they are left standing where it ran out. The old 8 x 1.2 covered 9.6
+        # blocks where a 14 block throw needed 12.5, which is why a far hook used to deal its damage
+        # without ever closing the distance. 20 x 1.6 covers 32 against the 22.5 needed here.
+        enabled: true
+        cooldown-seconds: 25
+        range: 24.0
+        hook-speed: 2.6          # blocks per tick; the throw is sub-stepped, so this can be raised
+        pull-ticks: 20           # a TIMEOUT, not a duration: the pull ends on arrival
+        pull-speed: 1.6          # blocks per tick the victim is dragged
+        stop-distance: 1.5       # they arrive this far in front of you
+        damage: 5.0              # 2.5 hearts, flat. Not scaled: easier to read and to balance
+        # A hook is a committed, aimed throw. Paying the full cooldown for clipping a doorframe is
+        # what stops people using it at all, so a miss gives half of it back.
+        miss-refund: 0.5
+        projectile-model: ""     # model for the thrown hook tip; blank is the vanilla spear
+      skewer:                    # double sneak - everything in a line, at a spear's reach
+        # The one thing a spear has that no other weapon does. Resolves in a single tick, and stops
+        # at terrain: a thrust that reached through a wall would make cover meaningless.
+        enabled: true
+        cooldown-seconds: 18
+        range: 6.0
+        radius: 1.0              # how far off the line a target can be and still be caught
+        damage: 6.0              # 3 hearts, per target
+        max-targets: 4
+        double-sneak-ms: 400
+      inertia:                   # curse: the lance was never meant to be held still
+        enabled: true
+        still-bps: 0.1           # measured, so sitting in a stationary vehicle counts as still
+        still-seconds: 3
+        armor-penalty: 4.0
+  aegis:                         # The Bulwark: the first non-weapon hex, held in either hand
+    enabled: true
+    weapon:
+      # Resource pack model reserved: minecraft:aegis. Blank keeps the vanilla shield.
+      item-model: ""
+      # Tooltip frame from resource pack v1.8. Blank = the vanilla tooltip.
+      tooltip-style: "hexedalpha:aegis"
+    abilities:
+      holding:                   # how Aegis shares a player with another hex
+        # KNOWN OVERLAP, and the reason this flag exists. Aegis uses the same gestures as a
+        # main-hand hex (F, shift + F, double sneak) and only adds "while blocking" on top. Bukkit
+        # delivers one key press to every listener, and a hex cannot suppress another hex's
+        # handler without editing it, so a player holding Aegis AND a sword hex who presses F
+        # while blocking fires BOTH. Set this to false and Aegis goes inert whenever another hex is
+        # in the main hand, which removes the overlap completely at the cost of the combination.
+        enabled: true
+        allow-with-other-hex: true
+      bulwark:                   # the resource: 0..100, earned only from damage the shield stopped
+        # Measured in two layers, because how a blocked hit is reported has changed across
+        # versions: the BLOCKING damage modifier where the server offers it on the event, and
+        # otherwise the difference between the original and final damage while genuinely blocking.
+        # Not persisted: it is a combat resource, and a fight does not survive a relog.
+        enabled: true
+        max: 100
+        per-hp-blocked: 5.0
+        decay-per-second: 2.0
+        decay-idle-seconds: 10
+        bar-color: "#C8D1DA"
+        bar-font: "hexedalpha:meter"
+      plant:                     # blocking + F - a real wall of barriers
+        # Every block placed is tracked with what was there before and reverted on expiry, on
+        # depletion, on death, on quit, on world change, on /hexreload and on disable. Only AIR is
+        # ever replaced, so this can never carve a hole in someone's build.
+        enabled: true
+        cooldown-seconds: 60
+        duration-seconds: 10
+        barrier-health: 40.0
+        distance: 2.0
+        projectile-cost: 4.0     # charged per projectile that lands on the wall
+        melee-cost: 5.0          # charged per swing at the wall's hitbox
+        plate-material: ""       # blank uses the palette's block (iron)
+      release:                   # blocking + shift + F - spend the charge
+        enabled: true
+        cooldown-seconds: 20
+        min-energy: 30
+        per-energy: 0.15
+        max-damage: 15.0
+        range: 6.0
+        cone-degrees: 60.0
+        knockback: 1.2
+      taunt:                     # blocking + double sneak
+        enabled: true
+        cooldown-seconds: 45
+        duration-seconds: 5
+        radius: 12.0             # hostiles and summoned helpers retargeted
+        player-radius: 8.0
+        damage-reduction: 0.30   # how much softer a taunted player hits anyone but the taunter
+        double-sneak-ms: 400
+      bracing:                   # passive: while blocking, nothing moves you
+        enabled: true
+        knockback-resistance: 1.0
+      cover:                     # passive: allies BEHIND a raised shield take less from arrows
+        # Behind is a dot product against the holder's facing, so it is genuinely the sheltered
+        # side rather than merely nearby, and only allies are covered.
+        enabled: true
+        radius: 3.0
+        reduction: 0.30
+      durability:                # passive: the shield never wears out
+        enabled: true
+      shieldwall:                # utility: a shorter axe disable
+        enabled: true
+        disable-ticks: 40        # vanilla is 100
+      burdened:                  # curse: carrying a wall costs you on the swing
+        enabled: true
+        melee-penalty: 0.20
+  vinculum:                      # The Pact: a two-player bond, and a kit that borrows from it
+    enabled: true
+    weapon:
+      # Resource pack model reserved: minecraft:the_pact. Blank keeps the vanilla sword.
+      item-model: ""
+      # Tooltip frame from resource pack v1.8. Blank = the vanilla tooltip.
+      tooltip-style: "hexedalpha:vinculum"
+    abilities:
+      bond:                      # sneak + right-click a player, or /hexpact invite <player>
+        # Stored in core/PactStore, written to BOTH players so it survives a restart even while one
+        # of them is offline. The two copies can disagree, which is why a bond is only honoured
+        # when the partner's own record points back: a one-sided record is treated as broken.
+        # Only the HOLDER needs the sword. The partner can be anyone, which is why /hexpact has a
+        # default permission of true.
+        #
+        # THE BOND HAS NO RANGE. It is active whenever both players are online. A range on it meant
+        # the bond quietly stopped working the moment the pair split up, which is exactly when a duo
+        # weapon should still be doing something. Two things keep their own reach on purpose:
+        # in_step below, and hearth, which is about a place rather than a partner.
+        enabled: true
+        cross-world: true        # bond stays active across dimensions; false limits it to one world
+        bond-range: 8.0          # how close you must be to OFFER by shift-clicking
+        request-seconds: 15      # how long they have to answer
+        double-sneak-ms: 400
+      swap:                      # F - trade places, at any distance
+        # Uses teleportAsync, which is what loads the far chunk. Now that there is no range the
+        # destination is routinely unloaded terrain, and a plain teleport there drags the chunk in
+        # on the main thread: a visible freeze for the whole server, paid for by one player's swap.
+        enabled: true
+        cooldown-seconds: 45
+        cross-world: false       # off by default: swapping into the Nether is a big escape tool
+        combat-lockout-seconds: 0  # above 0 blocks a swap this soon after your PARTNER was hit by
+                                   # a player, so you cannot yank them out of a fight they are
+                                   # losing. Off by default.
+        resistance-seconds: 1
+      transfusion:               # shift + F - take your partner's blessings, one level stronger
+        # Beneficial is judged by each effect's own vanilla category, not a hand-kept list, so an
+        # effect added by a later version is classified without an edit. Harmful effects are never
+        # touched: this takes, it does not dump.
+        #
+        # LEVELS, NOT AMPLIFIERS, in every number here. Strength II is amplifier 1, and a cap
+        # written as an amplifier reads one level low to everyone but its author.
+        enabled: true
+        cooldown-seconds: 40
+        duration-seconds: 30
+        skip-infinite: true      # beacon and passive effects would be back within the tick
+        exclude-effects: []
+        single-level-effects:    # moved across at the same level instead of +1
+          - FIRE_RESISTANCE      # there is no meaningful Fire Resistance II, so stepping these up
+          - WATER_BREATHING      # would be a no-op dressed as a reward. Nothing in the API says
+          - NIGHT_VISION         # how many levels an effect has, so this is a list rather than a
+          - INVISIBILITY         # runtime guess: a list can be wrong and corrected, a guess is
+          - SLOW_FALLING         # wrong silently.
+        default-max-level: 5     # 5 = V
+        max-level:
+          RESISTANCE: 4          # V is total immunity to everything; 30s of it would be the ability
+          REGENERATION: 4
+      last_stand:                # double sneak - share the pain
+        # The split uses a re-entrancy flag. Dealing half the damage to each player re-enters the
+        # damage handler, and without the flag the split would recurse until one of them died.
+        # Needs only that both are online, which the bond now grants at any distance.
+        enabled: true
+        cooldown-seconds: 120
+        duration-seconds: 6
+      hearth:                    # sneak + right-click nothing - the long way home
+        enabled: true
+        cooldown-seconds: 600
+        channel-seconds: 5
+        move-allowance: 0.5      # blocks you may drift before the channel breaks
+        combat-lockout-seconds: 10
+      in_step:                   # passive: fight beside them and you both hit harder
+        # The one part of the kit with a range, and deliberately so: it is about standing together.
+        enabled: true
+        in-step-range: 12.0
+        bonus: 0.10
+      borrowed:                  # passive: your partner's hex passives, in full
+        # While the bond is active you have EVERY passive of the hex your partner is holding, as
+        # they have it. Not a lesser echo: the old table handed out one watered-down effect per hex.
+        #
+        # Passives only. Actives, curses, resource meters and utilities are never shared. Which
+        # passive belongs to which hex, and which ones cannot transfer and why, is written down in
+        # docs/VINCULUM_PASSIVE_TABLE.md. Three cases do nothing for a borrower by design:
+        #   - item-dependent (a pickaxe, boots, gold armour, a raised shield): works when you hold
+        #     the same thing. The condition is never faked.
+        #   - weapon-state (Vorax's eaten list, Augurium's omens, Persona's mask): the state lives
+        #     in your partner's weapon, so there is nothing of yours to read.
+        #   - resource-dependent (Heat, Blood, Mass, Coin): uses YOUR meter, never your partner's,
+        #     and resource GAIN is not a passive, so your meter stays at zero.
+        #
+        # WORTH KNOWING BEFORE YOU LEAVE THE BLACKLIST EMPTY. Three shared passives are binary
+        # immunities rather than bonuses, so a bond doubles them: sculk's permanent invisibility,
+        # altum's projectile immunity and creeper's explosion immunity.
+        enabled: true
+        reevaluate-ticks: 20     # safety net; held-item changes and join/quit re-evaluate at once
+        borrow-blacklist: []     # e.g. ["sculk.invisibility"] to stop one passive being shared
+        # The one entry that is not a shared passive, and cannot be: Vinculum is never borrowable,
+        # so a bonded pair who BOTH hold it would otherwise borrow nothing. This is what they get.
+        vinculum-damage: 0.05    # +5% each while both partners hold The Pact
+      severed:                   # curse: when your partner falls, part of you goes with them
+        # One namespaced MAX_HEALTH modifier, sized by the stack count. It never deals damage and
+        # never kills: current health is clamped down to the new maximum. Being killed by a
+        # partner's death on the far side of the world is not something you could play around.
+        #
+        # The bond SURVIVES. The old Severed broke the pact and barred both players for five
+        # minutes, which made the cost of a death mostly administrative: re-bonding.
+        enabled: true
+        hearts-per-stack: 1.0
+        duration-minutes: 30
+        max-stacks: 5            # a death at the cap refreshes the oldest stack instead of adding
+        count-offline: false     # false = the clock only runs while you are online, so logging out
+                                 # cannot wait it out. true = wall-clock, which it can.
+  speculum:                      # Mirrorglass: reflection and imitation. The most systemic hex
+    enabled: true
+    weapon:
+      # Needs a resource pack supplying assets/minecraft/items/mirrorglass.json.
+      item-model: "minecraft:mirrorglass"
+      # Tooltip frame from resource pack v1.8. Blank = the vanilla tooltip.
+      tooltip-style: "hexedalpha:speculum"
+    abilities:
+      reflect:                   # F - a parry window that returns the first blow whole
+        # Catches three different things by three different routes. Melee and projectiles arrive as
+        # cancellable events. Another hex's ABILITY damage does not: Combat.trueDamage writes health
+        # directly and fires nothing, so core/HexDamage exists purely to offer it for reflection.
+        enabled: true
+        cooldown-seconds: 40
+        window-ticks: 24
+      mimic:                     # double sneak - do what the nearest foe just did
+        # ONE PRESS NOW. The capture step (shift + hit), the 30 second window to spend what was
+        # captured, and the 60% scaling are all gone: it reaches for the nearest hex-carrying foe
+        # within range and casts their last ability at full power, immediately.
+        #
+        # What a player last cast is read from core/AbilityCastLog, which is fed from
+        # CooldownManager.start rather than from a call added at every cast site. Starting a cooldown
+        # IS what an ability does on success, so one hook covers every hex and anything added later.
+        # An ability with no cooldown is never recorded; none of those are mimicable.
+        #
+        # A borrowed ability NEVER starts its own cooldown for the mimic, and never spends a resource
+        # bank the mimic does not have: anything with a cost is cast as though the bank were full.
+        # An ability whose requirement the mimic does not meet refuses, and then Mimic's own cooldown
+        # does not start either.
+        enabled: true
+        cooldown-seconds: 90
+        range: 32.0              # the nearest qualifying foe within this, same world only
+        memory-seconds: 60       # how far back their cast can be
+        power-scale: 1.0         # full power; MimicContext still scopes it for travelling damage
+        mimic-scope-ticks: 200   # a fireball travels, so the scope outlives the cast itself
+        shown-seconds: 6         # how long the action bar keeps naming what was mirrored
+        double-sneak-ms: 400
+        # A BLACKLIST, where this used to be a whitelist. Every ability that can be cast for someone
+        # else now offers an invoker, and the registry is the list of what is possible; a whitelist
+        # would mean every hex added later was quietly un-mimicable until someone remembered it.
+        # Empty ships as "forbid nothing". Name an ability key here to take it off the table.
+        blacklist: []
+      doppelganger:              # shift + F - a mirror-self that fights like a real player for 30s
+        # WITH VEXBOT INSTALLED this spawns a real PvP bot wearing your skin and your gear, hunting
+        # your enemies. Without it, the built-in clone does the same job with simpler AI. Nothing
+        # about HexedAlpha's startup depends on VexBot being present.
+        #
+        # THE CLONE IS A FAKE PLAYER, so it counts toward the online player count and may be flagged
+        # by anti-cheat or combat-log plugins. Whitelist the mirror-name-prefix in those if so.
+        #
+        # It never damages the holder, anyone they trust, or another of their own clones, and kills it
+        # makes are credited to the holder.
+        enabled: true
+        cooldown-seconds: 75
+        duration-seconds: 30
+        bot-provider: auto       # auto | vexbot | builtin
+        vexbot-difficulty: HARD  # EASY | MEDIUM | HARD | EXPERT | PERFECT
+        mirror-name-prefix: "Mirror_"
+        # THE CLONE WEARS YOUR SKIN, AND NOTHING ELSE OF YOUR IDENTITY. Only the signed "textures"
+        # property is copied, onto the bot's own profile. Copying the whole profile is what the first
+        # version did, and a profile carries your UUID and name: the server then had two players
+        # claiming one identity and removed the clone as a duplicate login. If a clone still leaves
+        # instantly on your setup, turn this off first; it is the only cosmetic step in the ability.
+        #
+        # An offline-mode server has no texture to copy, so the clone keeps its default skin.
+        copy-skin: true
+        spawn-timeout-ticks: 40  # VexBot spawns asynchronously; this is how long to wait for it
+        # ONLY A CLONE THAT NEVER ARRIVED IS REFUNDED, and at most this often per player. A clone
+        # that appeared and was then kicked or killed is a clone you got, so it costs the full
+        # cooldown however short its life was. The old rule refunded anything that disappeared in
+        # the first two seconds, which, with VexBot removing the bot right after it spawned, was
+        # every cast: the ability looked like it had no cooldown and the real fault stayed hidden.
+        refund-lockout-seconds: 300
+        damage-fraction: 0.6     # of the clone's real hit damage
+        aggro-range: 24.0
+        max-clones: 5            # server-wide
+        invis-seconds: 3         # a forced reveal (Lux) outranks this and is honoured
+      passives:                  # Echo Shards
+        enabled: true
+        projectile-reflect-every: 4   # the original still lands; this is a nuisance, not a parry
+      pocket_mirror:             # /pm - step through the mirror to your home (set with /pmhome set)
+        # REPLACES DUPLICATE, which copied maps and banners and had nothing to do with the rest of
+        # the hex.
+        #
+        # ONLY A PLAYER'S HIT BREAKS THE CAST, and ability damage counts: Combat.trueDamage deals an
+        # attributed ZERO-damage hit for kill credit before writing health, and that hit is a real
+        # damage event, so one handler catches melee, arrows and hex abilities alike. A mob, a fall or
+        # a cactus does not interrupt: this is a travel ability, not a duel.
+        #
+        # BEING STRUCK COSTS THE THREE MINUTES BELOW, not just the cast. A 60 second channel that
+        # cost nothing to attempt would be attempted in the middle of fights.
+        enabled: true
+        cast-seconds: 60
+        max-distance: 3000       # horizontal, so a deep mine does not count against you
+        slowness-amplifier: 1
+        fatigue-amplifier: 2
+        interrupt-penalty-seconds: 180   # glowing, slowness, blindness and fatigue kept after a hit
+        companion-radius: 1.0    # TRUSTED players this close come with you
+        cooldown-minutes: 10
+        interrupt-cooldown-minutes: 2
+      seven_years:               # curse: one big hit cracks the glass
+        # This is what keeps the rest fair. Speculum is strong against a stream of small hits and
+        # brittle against one large one.
+        enabled: true
+        crack-threshold: 12.0    # 6 hearts in a single hit, after armour
+        crack-lock-seconds: 20
+        symbol: "✕"              # action-bar marker - change it if your font renders a box
+  pallor:                        # Heart of the Creaking: the only AXE hex. Strong while unseen
+    enabled: true
+    weapon:
+      # Needs a resource pack supplying assets/minecraft/items/heart_of_the_creaking.json.
+      item-model: "minecraft:heart_of_the_creaking"
+      # Tooltip frame from resource pack v1.8. Blank = the vanilla tooltip.
+      tooltip-style: "hexedalpha:pallor"
+    abilities:
+      observed:                  # curse and boon: watched = Slowness I, unseen or invisible = Speed II
+        # ONE QUESTION, TWO ANSWERS. Checked every 5 ticks rather than every second: stepping into
+        # someone's view has to change the state before they can act on it. The test needs line of
+        # sight, so a foe staring at a wall with you behind it is not watching you.
+        #
+        # It used to be two questions at two ranges, 32 for the speed and 10 for the slowness, which
+        # left a band between them where the holder was neither, for no reason a player could ever
+        # discover.
+        #
+        # INVISIBILITY BEATS BEING LOOKED AT. Someone staring straight at an invisible holder cannot
+        # see them, so an invisible holder always counts as unwatched. That is what ties this to the
+        # passives below: Hidden Effects keeps the invisibility real, and this turns it into speed.
+        #
+        # SPRINTING IS STILL ALLOWED while watched. Slowness and a cancelled sprint toggle together
+        # were a near-total shutdown of a hex whose whole identity is movement.
+        enabled: true
+        check-interval-ticks: 5
+        watch-range: 32.0
+        watch-cone-degrees: 35   # half-angle, so 35 is a 70-degree spread centred on their crosshair
+        watched-slowness-amplifier: 0   # Slowness I
+        unwatched-speed-amplifier: 1    # Speed II
+        symbol-watched: "\u25c9"      # action-bar markers - change them if your font renders a box
+        symbol-unwatched: "\u2500"
+      passives:                  # Unnoticed, and Hidden Effects
+        # UNNOTICED cancels a hostile mob's attempt to target the holder, and sweeps whatever is
+        # already hunting them the moment they equip the axe. EntityTargetEvent only fires when a mob
+        # PICKS a target, so without that sweep anything already mid-chase would keep chasing.
+        #
+        # HIDDEN EFFECTS re-applies each of the holder's potion effects with its particles off,
+        # keeping duration, amplifier and the HUD icon. It exists for invisibility: an invisible
+        # player trailing grey swirls is not invisible. Beacons and conduits re-apply through it too.
+        enabled: true
+        undetected: true         # hostile mobs cannot target you while Pallor is held
+        retaliate: false         # true = a mob you hit may target you for 10s
+        undetected-exclude:      # bosses see you whatever you are carrying
+          - ENDER_DRAGON
+          - WITHER
+          - WARDEN
+          - ELDER_GUARDIAN
+        hide-effect-particles: true
+        restore-particles-on-unhold: false  # effects keep the quiet form until next re-applied
+      rootbound:                 # F - root a foe in place; your blows feed the roots
+        # YOUR HITS, NOT ANYONE'S. Only the holder who rooted them can extend it: a shared extension
+        # would make a root in a team fight effectively permanent.
+        #
+        # The ceiling is a NUMBER OF HITS, not a deadline. A deadline with a clamp cannot tell a
+        # sixth hit from a late first one, which is how the old version was written.
+        enabled: true
+        cooldown-seconds: 45     # unchanged
+        range: 16.0
+        base-seconds: 3
+        seconds-per-hit: 1
+        max-extensions: 5        # at most +5s, so 8s in all
+        block-actions: false     # false = they can still swing and use items while rooted
+      resin_heart:               # shift + F - grow a heart over 25s; while it beats, death returns you
+        # THE COST IS THE CHANNEL, NOT THE COOLDOWN. A checkpoint that catches your next death was
+        # bought with a cooldown alone, so it could be planted mid-fight at one heart. It now takes 25
+        # uninterrupted seconds: no damage taken, no damage dealt, no casting, and no stepping further
+        # than max-move from where you began.
+        #
+        # Everyone nearby can see and hear it being grown, because interruptible is only counterplay
+        # if it is noticeable.
+        #
+        # Places a REAL Creaking Heart block, tracked and reverted on expiry, quit, death and disable.
+        # The revive runs on the damage event rather than on death, because PlayerDeathEvent cannot be
+        # cancelled; that is also what puts it BEFORE a totem, so the holder keeps theirs.
+        enabled: true
+        cooldown-seconds: 300    # starts when the heart is PLACED, not when the channel begins
+        duration-seconds: 120
+        channel-seconds: 25
+        max-move: 1.5            # horizontal, measured from where the channel started
+        interrupt-cooldown-seconds: 30
+        place-range: 5.0
+        revive-health: 8.0       # unchanged
+      stare_down:                # double sneak - lock eyes: neither of you moves, both take half damage
+        # BOTH ENDS PAY. Freezing only the victim made this a pure lockdown on a 90 second cooldown.
+        # Freezing the holder too makes it a trade, and the damage reduction on BOTH of you is what
+        # stops that trade being an execution for whoever else is standing nearby.
+        #
+        # TWO CONES. Starting needs the tight cone-degrees; keeping it allows the wider
+        # break-cone-degrees, or the mouse jitter of simply standing still would break your own
+        # ability. Sneaking again cancels it.
+        enabled: true
+        cooldown-seconds: 90     # unchanged
+        range: 24.0
+        cone-degrees: 12
+        break-cone-degrees: 20
+        max-seconds: 10
+        damage-reduction: 0.5    # applies to everyone frozen by it, the holder included
+        allow-mobs: false
+        double-sneak-ms: 400
+      pale_grove:                # utility: grow pale oak, and walk unheard on pale moss
+        enabled: true
+        grow-cooldown-seconds: 10
+  aurum:                         # Avarice: greed is a gamble. Coin is power, and holding it hurts
+    enabled: true
+    weapon:
+      # Needs a resource pack supplying assets/minecraft/items/avarice.json.
+      item-model: "minecraft:avarice"
+      # Tooltip frame from resource pack v1.8.  Border animates. Blank = the vanilla tooltip.
+      tooltip-style: "hexedalpha:aurum"
+    abilities:
+      coin:                      # the purse: earned everywhere, grows while banked, spills when hit
+        enabled: true
+        max: 100
+        per-mob-hit: 1
+        per-player-hit: 2
+        per-player-kill: 5
+        # Mob gains are rate-limited because a farm would otherwise fill the purse for free.
+        # Player hits are NOT limited: someone is hitting back.
+        mob-gain-per-second: 1
+        # Action-bar meter, the white hexedalpha:meter glyph from pack v1.7 tinted gold. The numeric
+        # balance rides the slot line beside it, since "31/100" is what tells you whether you can
+        # afford a 32-coin Jackpot and a filled bar cannot.
+        bar-color: "#FFC83D"
+        bar-font: "hexedalpha:meter"
+      spill:                     # the core tension: being hurt drops Coin on the floor
+        # This is the counterweight to interest. Hoarding is the strongest play, so carrying has to
+        # be a liability. Spilled coins are yours alone for reclaim-seconds, then anyone's: the
+        # robbery is the point.
+        enabled: true
+        spill-per-heart: 1       # per FULL heart of damage taken, rounded down
+        reclaim-seconds: 10      # owner-only window; picking one up returns 1 Coin, not the item
+        # OFF by default. Spilling on fall or fire damage would empty the purse with nobody there to
+        # take it, which is a loss with no counterplay for either side.
+        ambient-damage-spills: false
+      midas_touch:               # F - three hits on one foe, then they are gilded
+        enabled: true
+        cooldown-seconds: 30
+        coin-cost: 10
+        hits: 3                  # stacks track ONE target; switching targets resets them
+        arm-seconds: 8
+        gilded-seconds: 3
+        slow-amplifier: 2        # Slowness III
+        damage-taken-bonus: 0.25 # a MULTIPLIER on all incoming damage, from every source
+        bonus-nuggets-min: 2     # extra gold when a gilded MOB dies, whoever finished it
+        bonus-nuggets-max: 6
+      fistful:                   # shift + F - throw the purse as shot
+        enabled: true
+        cooldown-seconds: 20
+        min-coins: 5             # below this it is refused, with no cooldown spent
+        max-coins: 20            # one pellet per coin spent
+        spread-degrees: 18
+        pellet-speed: 1.8
+        pellet-damage: 1.0       # half a heart each
+        # Caps one-target burst at 4 hearts. Counted across the whole volley, not per pellet, so a
+        # point-blank shot cannot land all twenty on one person.
+        max-pellets-per-target: 8
+        range: 18
+        return-fraction: 0.5     # half the coins land where the pellets stopped, reclaimable
+      repossess:                 # shift + hit - chain a foe's hand
+        # The seizure is on the HAND, not the item: switching hotbar slots does not free them.
+        # Blocks melee, projectiles, bows and item use. A double-sneak ability is NOT blocked, since
+        # no shared ability entry point exists to hook.
+        enabled: true
+        cooldown-seconds: 60
+        duration-ticks: 80
+        immunity-seconds: 6      # the same target cannot be re-chained immediately
+      jackpot:                   # double sneak - stake the whole purse on three reels
+        # The outcome is ROLLED ONCE ON THE SERVER AT CAST TIME; the reels only reveal it. No payout
+        # depends on the animation finishing, so a disconnect or world change mid-spin still pays.
+        enabled: true
+        cooldown-seconds: 90
+        min-stake: 20
+        spin-ticks: 30           # reels stop at one third, two thirds and the end
+        # Weights are shares of 100, so triple-weight: 8 reads as 8 percent and Bust is whatever is
+        # left. Changing one does not silently re-price the others.
+        triple-weight: 8
+        pair-weight: 32
+        blast-radius: 5.0        # triple: gold erupts
+        blast-damage: 8.0
+        buff-seconds: 8          # pair: Strength II and Speed II, half the stake back
+        consolation-heal: 2.0    # bust: the stake is gone, one heart back
+        jackpot-broadcast: true  # a triple is announced to players within 64 blocks
+        symbols: ["⛃", "◆", "✦", "☠"]
+        double-sneak-ms: 400
+      interest:                  # passive: a banked purse grows
+        # What makes spill hurt. Hoarding is the strongest play, so losing a hoard is the strongest
+        # punishment.
+        enabled: true
+        out-of-combat-seconds: 10
+        rate: 0.05               # a FRACTION of the current balance, minimum +1
+        interval-seconds: 60
+      gilded:                    # passive: gold armour is worth wearing
+        enabled: true
+        toughness-per-piece: 1.0 # armour toughness, as a namespaced attribute modifier
+        coin-gain-per-piece: 0.25 # +25% to EVERY Coin source, per piece
+      piglin_neutral:            # passive: piglins ignore you, gold armour or not
+        enabled: true
+      weighed_down:              # curse: the richer you are, the slower you move
+        # A MULTIPLIER on movement speed, not a flat value, so it scales whatever the player's base
+        # speed is rather than fighting other speed effects. Scales linearly with coin / max.
+        enabled: true
+        max-slow: 0.15           # -15% at a full purse
+        hoarded: true            # the weapon will not go into an ender chest
+  tempus:                        # Hourglass Edge: undo your mistakes, and pay for them later
+    enabled: true
+    weapon:
+      # Needs a resource pack supplying assets/minecraft/items/hourglass_edge.json. BLANK ("") for a
+      # vanilla sword appearance on a server without the pack.
+      item-model: "minecraft:hourglass_edge"
+      # Tooltip frame from resource pack v1.8. Blank = the vanilla tooltip.
+      tooltip-style: "hexedalpha:tempus"
+    abilities:
+      rewind:                    # F - return to where you were a few seconds ago
+        enabled: true
+        cooldown-seconds: 75
+        rewind-seconds: 5.0
+        # Health is SET to the snapshot value, not raised to it: if you were worse off five seconds
+        # ago, you get that back too. Refusals (no history, another world, unsafe or protected
+        # destination) all happen BEFORE the cooldown starts, so being told no costs nothing.
+      stasis:                    # shift + hit - hold a foe outside of time
+        enabled: true
+        cooldown-seconds: 60
+        duration-ticks: 60
+        # Everything that would have hit them is banked and paid as one true-damage hit on release.
+        # The fraction is below 1 and capped so Stasis stays a tempo tool: holding someone while the
+        # team unloads must not beat simply letting the team hit them.
+        release-fraction: 0.7
+        max-stored: 24.0
+        boss-immune: true        # Ender Dragon, Wither and Warden. Pinning one breaks its encounter
+        anchor-interval-ticks: 2 # position snap-back, same approach as Aranea's Snare
+      time_aura:                 # double sneak - alternates Quicken then Dilate on each cast
+        enabled: true
+        cooldown-seconds: 30
+        duration-seconds: 12
+        radius: 6.0
+        haste-amplifier: 1       # Quicken: Haste II for allies
+        slow-amplifier: 0        # Dilate: Slowness I for enemies
+        fatigue-amplifier: 0     # ...and Mining Fatigue I
+        double-sneak-ms: 400     # window for the second sneak tap
+      passives:                  # Clockwise
+        enabled: true
+        # Applies to every OTHER hex's abilities, never Tempus's own. Installed as a single hook on
+        # the cooldown manager rather than at each cast site, so an ability added later is covered
+        # automatically, and so the reduction can never stack with itself.
+        cooldown-reduction: 0.10
+      clockwork:                 # utility: hurry the machinery and the livestock around you
+        enabled: true
+        radius: 5.0
+        brew-speed-multiplier: 2.0
+        scan-interval-ticks: 40  # slow on purpose: walking block space for a convenience feature
+        age-ticks-per-scan: 200
+      borrowed_time:             # curse: every Rewind keeps a heart for a while
+        # The only hex state in the plugin that SURVIVES A RELOG. Stack expiry timestamps live in the
+        # player's own data, because an escape hatch via disconnect would make Rewind free.
+        # Cleared on death.
+        enabled: true
+        hearts-per-stack: 1      # -2.0 max health per stack
+        stack-seconds: 300
+        max-stacks: 5            # a Rewind at the ceiling refreshes the oldest stack instead
+        symbol: "⧖"              # action-bar marker - change it if your font renders a box
+  gravitas:                      # The Lodestone: the only MACE hex. Weight as a resource
+    enabled: true
+    weapon:
+      # Needs a resource pack supplying assets/minecraft/items/the_lodestone.json. BLANK ("") for a
+      # vanilla mace appearance on a server without the pack.
+      item-model: "minecraft:the_lodestone"
+      # Tooltip frame from resource pack v1.8. Blank = the vanilla tooltip.
+      tooltip-style: "hexedalpha:gravitas"
+    abilities:
+      mass:                      # the meter: fills from falling and from being hit
+        enabled: true
+        max: 100.0
+        # Action-bar meter. One glyph wide, exactly like every other meter, so they all sit and
+        # measure the same way on the action bar.
+        #
+        # hexedalpha:meter is the WHITE bar added in pack v1.7. A text colour multiplies over the
+        # glyph texture, so a white fill tints cleanly to any colour; Incendium's orange
+        # hexedalpha:cinder could only ever be shifted toward orange, which is why these meters used
+        # to look like Incendium's. Setting bar-font to "" instead draws a pack-free text bar, but it
+        # is a different width and rides the slot line, so it will not line up with the others.
+        bar-color: "#9A9A9A"
+        bar-font: "hexedalpha:meter"
+        per-block-fallen: 1.0    # measured on landing, from the highest point of the fall
+        per-hit-taken: 5.0       # per hit from a living attacker
+        per-smash: 10.0          # a mace smash that CONNECTS; a miss banks nothing
+        decay-per-second: 1.0
+        # The delay is the point. Mass is meant to be banked during a fight and spent in it; without
+        # the wait, the weight earned by a fall would be gone before you landed on anyone.
+        decay-delay-seconds: 15
+      weight:                    # the enemy-side resource: your hits set a target up for the mace
+        # DECAY IS NOT OPTIONAL. Each stack expires on its own timer, counted from when IT was
+        # applied, so hitting someone four times and walking away loses those four one at a time.
+        # With a single shared timer, five hits spread over a minute would ground a target as surely
+        # as five in a second, and every enemy you had ever fought would sit permanently one hit from
+        # a lockdown.
+        #
+        # REACHING THE THRESHOLD SPENDS THE STACKS. A Grounded target starts again from nothing, so
+        # it cannot be re-grounded by one more hit the moment the pin wears off.
+        enabled: true
+        max-stacks: 5
+        grounded-at: 5           # stacks needed to ground a target
+        decay-seconds: 8         # each stack expires this long after it was applied
+        per-hit: 1               # every hit from the holder that is not a Crush
+        grounded-seconds: 4      # no jump, sprint, glide, pearl, wind charge or riptide
+        grounded-smash-bonus: 6.0 # 3 hearts, on the NEXT smash against them only, consumed by it
+      gravity_well:              # F - a thrown field that shuts down archers and pins runners
+        # REPLACES ORBIT, which was three stones circling the holder and read as decoration. This
+        # does the job the stones were meant to do, stopping arrows, but as a place on the ground
+        # that also holds people still, so it sets a target up for Meteor rather than only
+        # protecting the caster.
+        #
+        # Projectiles are DROPPED, not deleted: an arrow entering the field falls out of the air and
+        # can still be picked up. The caster's own shots pass through.
+        enabled: true
+        cooldown-seconds: 30
+        radius: 4.0
+        duration-seconds: 5
+        slowness-amplifier: 1
+        weight-per-second: 1
+        throw-speed: 1.2
+      meteor:                    # shift + F - the opener, and the only way to reach a mace smash
+        # REPLACES ANCHOR, which needed three blocks of air below the caster before it would fire,
+        # so the ability meant to open a fight could only be used from a position already won.
+        # Meteor supplies its own height and there is no min-height key any more.
+        #
+        # THE HANG IS AN ATTRIBUTE, not a velocity fight: a namespaced Attribute.GRAVITY modifier
+        # switches the fall off and is removed on every exit path. Aim is taken at the END of the
+        # hang, so the hang is aiming time.
+        #
+        # damage = base + per-block x blocksFallen + per-mass x Mass, capped at max-damage
+        enabled: true
+        cooldown-seconds: 35
+        launch-height: 8.0
+        hang-ticks: 10
+        slam-velocity: -3.5
+        max-range: 12.0          # horizontal, raytraced from where you aim
+        radius: 4.0
+        base-damage: 4.0
+        per-block: 0.25
+        per-mass: 0.08
+        max-damage: 18.0
+        weight-on-hit: 2
+        timeout-ticks: 100       # if you never land, end cleanly rather than hang
+        nofall-ticks: 200        # fall immunity, granted on cast rather than on landing
+      crush:                     # shift + hit - sets a target up rather than locking it down
+        # REPLACES DOWNFORCE, which applied the whole lockdown directly on a 45 second cooldown.
+        # Crush applies most of the Weight needed to get there instead, so the pin is something the
+        # holder builds toward with hits and the well rather than something one button grants.
+        enabled: true
+        cooldown-seconds: 25
+        weight-applied: 3
+        airborne-damage: 4.0     # 2 hearts, and only if they were off the ground
+      passives:
+        enabled: true
+        knockback-resistance: 0.6
+        # Mass makes a mace smash land as if you had fallen this many extra blocks per point.
+        # NOTE: the smash curve is an approximation of vanilla's, which no API exposes. Only the
+        # BONUS is approximated; the damage vanilla itself calculated is left untouched.
+        mass-as-height: 0.05
+        # Gravity's Pull: a landed smash drags everything nearby one block toward the impact.
+        # It spends nothing and pulls nothing when Mass is below the cost, so it never half-fires.
+        pull-cost: 25.0
+        pull-radius: 4.0
+        pull-blocks: 1.0
+      heavy_hands:               # utility: replaces Plumbline
+        # IT SPEEDS UP BREAKING EVERYTHING, not just stone. An attribute cannot be restricted to a
+        # material, and the alternative, intercepting every block break to adjust its progress, is
+        # far more machinery than a mining bonus is worth. Said here rather than left to be found.
+        enabled: true
+        break-speed-bonus: 0.2   # +20%, as a multiplier on your break speed
+      burdened:                  # curse: heavy only while you HOLD it, not while you carry it
+        # REPLACES LEADEN, which tested whether the mace was anywhere in your inventory, so carrying
+        # the Lodestone banned the elytra outright and the weapon could not be transported on an
+        # SMP. The weight is still real; it is now a choice made in the moment and undone by
+        # switching item.
+        #
+        # Drowning is a real possibility and that is intended. Altum's Drowned Lung still grants its
+        # breathing if a player somehow holds both; the sinking still applies.
+        enabled: true
+        sink-velocity: -0.08     # per tick, applied only while in water and only ever downward
+  lux:                           # Dawnbreaker: holy light, and the counter to the stealth hexes
+    enabled: true
+    weapon:
+      # Needs a resource pack supplying assets/minecraft/items/dawnbreaker.json. BLANK ("") for a
+      # vanilla sword appearance on a server without the pack.
+      item-model: "minecraft:dawnbreaker"
+      # Tooltip frame from resource pack v1.8.  Border animates. Blank = the vanilla tooltip.
+      tooltip-style: "hexedalpha:lux"
+    abilities:
+      radiance:                  # the meter: fills in the light, drains in the dark
+        enabled: true
+        max: 100.0
+        # See the note on gravitas.mass.bar-color.
+        bar-color: "#FFD93B"
+        bar-font: "hexedalpha:meter"
+        gain-per-second: 5.0     # while standing in light at or above light-threshold
+        drain-per-second: 3.0    # while standing in light below dark-threshold
+        # Sky light counts ONLY during the day. An open field reads 15 at midnight, and counting that
+        # would mean Radiance never drains outdoors, which removes the point of the resource.
+        light-threshold: 12
+        dark-threshold: 5        # between the two it holds steady, neither filling nor draining
+      sunlance:                  # F - a lance of daylight that strips invisibility
+        enabled: true
+        cooldown-seconds: 45
+        range: 30.0
+        ray-size: 0.6            # ray thickness, not a distance; generosity here is responsiveness
+        damage: 6.0              # 3 hearts, NORMAL damage so armour applies
+        reveal-ticks: 160        # 8s; strips invisibility from EVERY source, not just the potion
+        radiance-cost: 40.0      # checked before the cooldown starts, so a refusal costs nothing
+      halo:                      # shift + F - shelter for allies, exposure for everyone else
+        enabled: true
+        cooldown-seconds: 90
+        radius: 8.0
+        absorption-amplifier: 1  # Absorption II = 4 hearts
+        absorption-seconds: 10
+        glow-seconds: 8          # applied to enemies in the radius instead
+      judgement:                 # double sneak - a foe's own violence returned to them
+        enabled: true
+        cooldown-seconds: 75
+        target-range: 24.0
+        duration-seconds: 10
+        return-fraction: 0.5     # share of everything they deal during the mark
+        max-return: 20.0         # 10 hearts; true damage, so armour cannot blunt it
+        double-sneak-ms: 400     # window for the second sneak tap
+      passives:
+        enabled: true
+        undead-fire-ticks: 80    # melee on the undead sets them alight
+        trace-seconds: 3         # a private line back to whoever shot you
+      dawnward:                  # hostile mobs cannot naturally spawn near you
+        # This replaced a permanent Night Vision passive, which was dead weight: most players run
+        # fullbright, so the effect gave them nothing a client setting had not already given them.
+        # What light controls that a client CANNOT touch is mob spawning, so the passive does that.
+        enabled: true
+        radius: 24.0
+        spawn-reasons:           # only these are blocked. Spawners, spawn eggs, /summon, raids and
+          - NATURAL              # trial spawners are things a player deliberately caused, and
+          - REINFORCEMENTS       # silently breaking them would read as a bug, not as a perk
+      lanternbearer:             # sneak in the dark to leave lanterns: they spawn-proof and refuel you
+        enabled: true
+        light-level: 12          # 12 is deliberate: it is exactly the Radiance light-threshold
+        interval-ticks: 20       # at most one light per second per player
+        lifetime-seconds: 600    # 10 minutes, long enough to spawn-proof a cave route
+        max-active: 40           # per player; the oldest is reverted first
+        recharge-radius: 4.0     # stand near your OWN lanterns to refuel Radiance
+        recharge-per-second: 4.0 # taken as whichever is higher, this or the light-based gain, never
+                                 # both, so a lantern in a lit room is not a second income source
+        route-motes: true        # a faint mote on each lantern so allies can follow the lit path
+                                 # (the light itself is invisible to anyone running fullbright)
+      unveiled:                  # curse: nothing can make you unseen
+        enabled: true
+      sunbound:                  # curse: the blade is dulled wherever the light cannot reach it
+        # The night glow this replaced showed the carrier's outline through walls to every player in
+        # render distance, for half of every day, just for carrying the weapon. No other curse in the
+        # plugin reveals position; they are all situational stat costs. This is one too, and it is
+        # measured on SERVER-side light, so fullbright cannot bypass it.
+        enabled: true
+        damage-penalty: 3.0      # flat melee damage removed while in darkness (3.0 = 1.5 hearts)
+        dark-block-light: 5      # torch/lantern light below this at your feet counts as darkness
+        dark-sky-light: 5        # daytime overworld skylight at or above this keeps you out of it
+        symbol: "☼"              # action-bar marker - change it if your font renders a box
+        sound: true              # a dull tone when the curse takes hold, and again when it lifts
+
+  aranea:
+    enabled: true
+    weapon:                      # the forged Silkstring's appearance
+      # Needs a resource pack supplying assets/minecraft/items/silkstring.json. Leave BLANK ("") for
+      # vanilla bow appearance on a server without the pack.
+      item-model: "minecraft:silkstring"
+      # Tooltip frame from resource pack v1.8. Blank = the vanilla tooltip.
+      tooltip-style: "hexedalpha:aranea"
+    abilities:
+      charge:                    # three landed arrows arm the next shot
+        enabled: true
+        required-hits: 3         # arrow hits needed to arm the next shot
+        players-only: true       # false lets block and mob hits charge as before
+        min-draw: 0.0            # bow force an armed shot needs; 0 disables the requirement
+        arrow-lifetime-ticks: 200
+      grappler:
+        enabled: true
+        min-distance: 3.0
+        max-distance: 60.0       # was 40
+        # Arc tuning. These are MULTIPLIERS, not block heights: drag eats most of the computed
+        # climb, so the real peak lands near 40% of it (strength 12 peaks around 6 blocks).
+        arc-strength: 0.25       # climb as a fraction of distance
+        min-arc-strength: 2.0
+        max-arc-strength: 12.0
+        accel: 0.28              # per-tick acceleration toward the anchor; must beat 0.91x drag
+        max-speed: 1.9           # velocity cap during the pull
+        # Holds the arc up against gravity. Without it max-speed squeezes the vertical component out
+        # and a long pull sags into the ground - a 60-block shot landed at 63% of the way. Scaled by
+        # distance because the full hold makes SHORT grapples sail past the anchor.
+        gravity-hold: 0.08       # vertical velocity added per tick at full strength
+        gravity-hold-range: 40.0 # distance at which the hold reaches full strength
+        pull-ticks: 60           # CEILING, not a duration - every pull ends on arrival
+        arrive-distance: 2.0     # stop pulling once this close to the anchor
+        stall-ticks: 6           # no-progress ticks before the thread lets go instead of grinding
+        break-on-damage: true    # another player landing a hit snaps the thread
+        nofall-ticks: 400        # a 60-block flight plus its descent outlasts 300
+      snare:                     # the armed shot roots whoever it hits
+        enabled: true
+        snare-ticks: 80          # 4 seconds rooted
+        # Slowness stops them WALKING but not being MOVED, so knockback would drag a rooted player
+        # straight out of the snare. This pins them the same way Ice's Freeze does.
+        anchor: true
+        anchor-interval-ticks: 5 # lower = tighter pin, more teleport packets
+        # The "cannot jump" idiom: a high Jump Boost amplifier wraps when encoded for the client and
+        # the jump impulse comes out negative. Set below 0 to apply Slowness alone - do that if you
+        # ever see a snared player LAUNCHED upward instead of pinned, which is how this idiom fails.
+        jump-amplifier: 128
+      silk_step:                 # the armed shot leaves a mark you can step to
+        enabled: true
+        mark-duration-ticks: 160 # 8 seconds to use it after the arrow lands
+        max-blink-distance: 40.0 # measured at the moment F is pressed; shared with infestation
+        nofall-ticks: 400
+      infestation:               # the armed shot hatches a brood where it strikes
+        enabled: true
+        mark-duration-ticks: 160 # 8 seconds to use it after the arrow lands
+        spider-count: 3
+        health-boost-amplifier: 0   # Health Boost I - 12 base + 4 = 16 HP
+        lifetime-seconds: 30
+        max-active: 8               # per player; a new cast despawns the oldest
+        seek-range: 16.0
+        fall-grace-ticks: 100       # so a mid-air summon does not kill its own brood
+        # Spiders per charge, repeatable, is otherwise an unlimited string and XP farm.
+        suppress-drops: true
+      hollow_bones:              # curse: blows throw you far further than they should
+        enabled: true
+        multiplier: 1.6          # knockback taken, 1.0 = normal
+        explosion-multiplier: 1.0  # blasts already throw you a long way; raise at your own risk
+        use-attribute: false     # true tries negative KNOCKBACK_RESISTANCE instead of the event
+        resistance: 0.6          # only read when use-attribute is true
+
+  incendium:
+    enabled: true
+    weapon:
+      # Tooltip frame from resource pack v1.8.  Border animates. Blank = the vanilla tooltip.
+      tooltip-style: "hexedalpha:incendium"
+    abilities:
+      fireball:                  # launch a fireball; 2 hearts through armour
+        enabled: true
+        cooldown-seconds: 30
+        damage: 4.0              # ignores armour, resistance and shields
+        heat-gain: 25.0          # a quarter of the 0-100 Heat bar
+        speed: 2.6               # projectile velocity multiplier
+        cinder-stacks: 2         # applied on hit; the item lore says 3 on purpose, see HexLore
+        hitbox-radius: 1.5       # proximity sweep; a vanilla fireball's own box is small and fixed
+        max-lifetime-ticks: 100  # sweep gives up after this, so no task outlives its projectile
+      detonate:
+        enabled: true
+        cooldown-seconds: 45
+        radius: 6.0
+        damage-per-stack: 0.6667 # 3 stacks per heart; 10 stacks = 3.33 hearts
+        heat-gain-multi: 20.0    # 2 or more targets popped
+        heat-gain-single: 15.0   # 0 or 1 target
+      meteor_strike:
+        enabled: true
+        cooldown-seconds: 12
+        damage: 6.0              # 3 hearts
+        explode-radius: 4.0
+        heat-gain: 10.0          # ASSUMPTION — unspecified; set to match a melee hit
+        mini-damage: 1.0         # each aftershock, half a heart; ~11 fall over the 10s shower
+        mini-heat-gain: 2.0      # ~11 aftershocks per cast, so deliberately far below the main hit
+        target-range: 30.0       # auto-lock reach; nearest enemy, not whoever is under the crosshair
+        lock-in-ticks: 10        # last N ticks of descent stop tracking, allowing a dodge
+      passives:
+        lava-swim-speed: 0.5        # horizontal, per tick
+        lava-vertical-speed: 0.1    # rise and dive rate
+        heat-gain-per-hit: 10.0  # normal melee attack; 10 hits to Wildfire
+        melee-cinder-interval: 2 # landed melee hits per Cinder stack
+        cinder-decay-ticks: 100  # stacks lapse this long after their last refresh (100 = 5s)
+        # Heat does NOT scale damage: the damage values above are what actually lands. Wildfire
+        # grants only the halved cooldowns. Raise either of these to bring the scaling back.
+        heat-damage-bonus: 0.0      # extra damage multiplier at 100 Heat; 0.0 = no scaling
+        wildfire-damage-bonus: 0.0  # further multiplier in Wildfire; 0.0 = cooldowns only
+      doused:                    # curse: water quenches you
+        enabled: true
+        symbol: "~"              # action-bar marker; ASCII renders everywhere. Try ~ * or \u2614
+        water-damage-per-second: 1.0
+        water-heat-drain: 10.0
+        rain-helmet-damage: 2    # durability per second, helmet only
+        rain-heat-drain: 15.0
+      smelter:                   # ore you break drops smelted (Silk Touch wins; no Fortune)
+        enabled: true
+        recipes:
+          IRON_ORE: IRON_INGOT
+          DEEPSLATE_IRON_ORE: IRON_INGOT
+          GOLD_ORE: GOLD_INGOT
+          DEEPSLATE_GOLD_ORE: GOLD_INGOT
+          COPPER_ORE: COPPER_INGOT
+          DEEPSLATE_COPPER_ORE: COPPER_INGOT
+          ANCIENT_DEBRIS: NETHERITE_SCRAP
+          SAND: GLASS
+          RED_SAND: GLASS
+          COBBLESTONE: STONE
+          STONE: SMOOTH_STONE
+          NETHERRACK: NETHER_BRICK
+          CLAY: BRICK
+      forge-heat:                # nearby furnaces run without fuel, twice as fast
+        enabled: true
+        radius: 5
+        speed-multiplier: 0.5    # 0.5 = twice as fast
+        scan-interval-ticks: 40
+
+# ----------------------------------------------------------------------------
+#  General toggles (features layered on in later phases; defaults preserve the
+#  original behaviour where a feature was previously always-on or always-off).
+# ----------------------------------------------------------------------------
+general:
+  crafting-announcements: true   # server-wide broadcast when a ritual completes
+  unique-hexes: false            # scarcity mode: only ONE forged instance per hex
+  trust-system: false            # /hextrust protection from friendly AoE
+  region-protection: false       # WorldGuard soft-hook (no-op without WorldGuard)
+  passive-auras: true            # faint identity ring around a held hex weapon
+  bstats: true                   # anonymous usage metrics
+  getallhexes:
+    default-weapon: NETHERITE_SWORD   # base weapon for sword-binding hexes in /getallhexes
+
+# ----------------------------------------------------------------------------
+#  VFX tuning. Read at play time, so /hexreload hot-applies edits. Every value is
+#  optional and falls back to the ability's built-in default. Particles/sounds
+#  always play; the model/flipbook layer degrades gracefully without the pack.
+# ----------------------------------------------------------------------------
+vfx:
+  enabled: true                      # master switch for the resource-pack flipbook/model layer
+
+  # --- Look -----------------------------------------------------------------
+  # These four are what changed the plugin's whole visual feel. Before the VFX
+  # overhaul, shapes drew one tiny dust dot per point at a fixed 12-16 points
+  # regardless of radius, so a 2-block ring was dots nearly a block apart, each
+  # about an eighth of a block wide, and lit by the world (so: invisible in a
+  # cave). Density now follows size, grain has a floor, and every shape carries
+  # a self-lit accent particle that ignores world lighting.
+  intensity: 1.0                     # global multiplier on point counts and burst sizes (0.25 - 2.0)
+  min-dust-size: 1.6                 # floor on dust size; impacts use 2.2 regardless
+  density-per-block: 6.0             # particles per block of arc, so big shapes get more points
+  accent-layer: true                 # sprinkle each hex's self-lit accent particle through shapes
+  accent-every: 3                    # ...on every Nth point
+  display-models: true               # pack-free BlockDisplay/ItemDisplay effects (spinning blocks,
+                                     # solid beams, shards, block rings, floating glyphs)
+
+  # Forced particles reach players past vanilla's 32-block cutoff AND show on a
+  # client set to "decreased" particles. Without this, an ability can look fine
+  # to one player and invisible to another on the same server.
+  force-visible-casts: true
+
+  # How far each importance level is sent, in blocks. Receivers are resolved
+  # once per shape, and a shape with nobody in range is skipped before any maths
+  # runs, which is what pays for the higher densities above.
+  view-distance:
+    ambient: 24                      # idle decoration: identity auras, resource tells, curse hints
+    cast: 48                         # someone did something
+    major: 96                        # the moment an ability resolves
+
+  # --- Budget ---------------------------------------------------------------
+  # The cap counts EMITTED PARTICLES (the count field), not calls. It used to
+  # count calls, which meant a burst of 40 cost the same as a single dot, so the
+  # old number of 600 could mean many thousands of particles. 1200 real
+  # particles is a smaller allowance than 600 calls was.
+  #
+  # Under pressure, AMBIENT is dropped first, then CAST. MAJOR is NEVER dropped:
+  # an impact a player cannot see is a gameplay problem, not a performance one.
+  budget:
+    max-particles-per-tick: 1200     # 0 = unlimited
+    ambient-share: 0.25              # ambient may use at most this share of the per-tick budget
+    max-clips: 256                   # concurrent timed effects (VfxAnimator)
+    max-displays-total: 400           # live VFX display entities server-wide
+    max-displays-per-player: 40      # ...and per player, so one caster cannot consume the lot
+
+  # --- Impact polish --------------------------------------------------------
+  impact:
+    enabled: true                    # flash + directional hurt-shake on damaging ability hits
+    fov-punch: true                  # brief caster FOV "kick" (5-tick movement-speed nudge)
+
+  effects:                           # per-effect overrides (none currently)
+
+# ----------------------------------------------------------------------------
+#  Cooldown text styling (MiniMessage). One place styles every cooldown display:
+#  item lore, the action bar, and the deny / ready / disabled feedback. A newly
+#  added ability picks all of this up automatically.
+#
+#  small-caps applies to text the PLUGIN supplies (ability names, trigger
+#  tokens). The literal words you type below render exactly as typed, so type
+#  the small-cap glyphs yourself if you want them, e.g.
+#    ready:    "<green>ʀᴇᴀᴅʏ</green>"
+#    cooldown: "<red>{seconds}ꜱ</red>"
+# ----------------------------------------------------------------------------
+style:
+  # Wraps styled text in <font:...>. Leave empty to use the default font.
+  # Set this only if you ship a resource pack that defines the font.
+  font: ""
+  small-caps: true
+  divider: "<dark_gray>┃</dark_gray>"
+  ready: "<green>ʀᴇᴀᴅʏ</green>"
+  cooldown: "<white><b>{duration}</b></white>"        # item lore
+  cooldown-live: "<red><b>{timer}</b></red>"          # action-bar slots
+  # Either cooldown template may use: {seconds} raw seconds | {duration} compact 45s / 2m
+  #                                   {timer} stopwatch 0:26 / 1:05 / 2:00
+  charges: "<dark_gray>charges: {count}</dark_gray>"
+
+  # --- Inline icons (resource pack v1.8, font hexedalpha:icons) ---
+  #
+  # Mouse buttons, the F keycap, the sneak arrow and a clock, drawn BEFORE the words they describe
+  # rather than instead of them. That is what makes this safe to ship before the pack reaches
+  # everyone: a player without it sees one box and then the readable token, not a wall of boxes.
+  #
+  # SET THIS FALSE if your server will never ship the pack. The live action-bar countdown never
+  # carries an icon either way, because that line is centred by pixel arithmetic that has no
+  # measurement for a glyph from another font and would drag the bar off centre.
+  trigger-icons: true
+
+  # Vanilla tooltip blocks hidden on hex weapons, via the 1.21.5 tooltip_display component. The
+  # lore already says what these say, at a quarter of the height.
+  #
+  # ENCHANTMENTS IS DELIBERATELY ABSENT. Hiding it would delete information with nothing standing
+  # in for it, because the lore does not re-list enchantments. Add it only if your own pack or lore
+  # says them some other way. An empty list hides nothing.
+  hide-vanilla-lines:
+    - attribute_modifiers
+    - unbreakable
+
+# ----------------------------------------------------------------------------
+#  Player-facing messages (MiniMessage). Defaults match the current wording.
+#  {placeholders} are substituted by the plugin.
+# ----------------------------------------------------------------------------
+messages:
+  prefix: "<gray>[<dark_purple>Hexed</dark_purple>]</gray> "
+  hex-disabled: "<red>That hex is currently disabled.</red>"
+  getallhexes-summary: "<green>Gave {count} hexed weapons to {player}.</green>"
+  getallhexes-dropped: "<yellow>{count} weapon(s) didn't fit and were dropped at your feet.</yellow>"
+  reload-done: "<green>HexedAlpha config reloaded.</green>"
+  trust-added: "<green>You now trust {player}. Your hex AoE will spare them.</green>"
+  trust-removed: "<yellow>You no longer trust {player}.</yellow>"
+  trust-list-empty: "<gray>You trust no one.</gray>"
+  trust-list-header: "<gray>You trust:</gray>"
+  forge-announcement: "<dark_purple>⚒ <white>{player}</white> has bound the <light_purple>{hex}</light_purple> Hex!</dark_purple>"
+  hex-claimed: "<red>The {hex} Hex has already been claimed by another.</red>"
+  region-no-build: "<red>You cannot use that here.</red>"
+  unbowed-blocked: "<red>The hex will not suffer a totem.</red>"
+  unbowed-dropped: "<red>The hex will not suffer a totem. {count} dropped at your feet.</red>"
+  unbowed-resurrect: "<dark_red>The hex refuses the totem's protection.</dark_red>"

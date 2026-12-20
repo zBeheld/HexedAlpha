@@ -1,0 +1,316 @@
+name: HexedAlpha
+version: '${version}'
+
+main: me.Beheld.hexedAlpha.HexedAlpha
+api-version: '1.21.11'
+load: POSTWORLD
+softdepend:
+  - ProtocolLib
+  - WorldGuard
+  # VexBot is optional, but it must be DECLARED to be optional safely. Without it here the server is
+  # free to enable HexedAlpha first, and Paper warns about loading classes from an undeclared plugin.
+  - VexBot
+
+commands:
+    gethex:
+      description: Gives a Strength Hex
+      permission: HexedAlpha.StrengthHexCommand
+      usage: /gethex
+    getfrosthex:
+      description: Gives an Ice Hex
+      permission: HexedAlpha.IceHexCommand
+      usage: /getfrosthex
+    getsculkhex:
+      description: Gives a Sculk Hex
+      permission: HexedAlpha.SculkHexCommand
+      usage: /getsculkhex
+    getspeedhex:
+      description: Gives a Speed Hex
+      permission: HexedAlpha.SpeedHexCommand
+      usage: /getspeedhex
+    getcreeperhex:
+      description: Gives a Creeper Hex
+      permission: HexedAlpha.CreeperHexCommand
+      usage: /getcreeperhex
+    getfulminarehex:
+      description: Gives a Fulminare Hex
+      permission: HexedAlpha.FulminareHexCommand
+      usage: /getfulminarehex
+    getaltumhex:
+      description: Gives an Altum Hex
+      permission: HexedAlpha.AltumHexCommand
+      usage: /getaltumhex
+    getincendiumhex:
+      description: Gives an Incendium Hex
+      permission: HexedAlpha.IncendiumHexCommand
+      usage: /getincendiumhex
+    getsanguishex:
+      description: Gives a Sanguis Hex
+      permission: HexedAlpha.SanguisHexCommand
+      usage: /getsanguishex
+    getaraneahex:
+      description: Gives an Aranea Hex
+      permission: HexedAlpha.AraneaHexCommand
+      usage: /getaraneahex
+    getvoraxhex:
+      description: Receive the Vorax Hex
+      permission: HexedAlpha.VoraxHexCommand
+      usage: /getvoraxhex
+    getpersonahex:
+      description: Receive the Persona Hex
+      permission: HexedAlpha.PersonaHexCommand
+      usage: /getpersonahex
+    getauguriumhex:
+      description: Receive the Augurium Hex
+      permission: HexedAlpha.AuguriumHexCommand
+      usage: /getauguriumhex
+    gethastahex:
+      description: Receive the Hasta Hex
+      permission: HexedAlpha.HastaHexCommand
+      usage: /gethastahex
+    getaegishex:
+      description: Receive the Aegis Hex
+      permission: HexedAlpha.AegisHexCommand
+      usage: /getaegishex
+    getvinculumhex:
+      description: Receive the Vinculum Hex
+      permission: HexedAlpha.VinculumHexCommand
+      usage: /getvinculumhex
+    hexpact:
+      description: Invite, accept, decline, break or check a Vinculum pact
+      permission: HexedAlpha.Pact
+      usage: /hexpact <invite <player>|accept|decline|break|status>
+    getspeculumhex:
+      description: Receive the Speculum Hex
+      permission: HexedAlpha.SpeculumHexCommand
+      usage: /getspeculumhex
+    getpallorhex:
+      description: Receive the Pallor Hex
+      permission: HexedAlpha.PallorHexCommand
+      usage: /getpallorhex
+    getaurumhex:
+      description: Receive the Aurum Hex
+      permission: HexedAlpha.AurumHexCommand
+      usage: /getaurumhex
+    gettempushex:
+      description: Receive the Tempus Hex
+      permission: HexedAlpha.TempusHexCommand
+      usage: /gettempushex
+    getgravitashex:
+      description: Receive the Gravitas Hex
+      permission: HexedAlpha.GravitasHexCommand
+      usage: /getgravitashex
+    getluxhex:
+      description: Gives a Lux Hex
+      permission: HexedAlpha.LuxHexCommand
+      usage: /getluxhex
+    hexdebug:
+      description: Debug commands for testing custom models
+      permission: HexedAlpha.DebugCommand
+      usage: /hexdebug <testmodel|checkitem|give>
+    cd:
+      description: Removes all current ability cooldowns
+      permission: HexedAlpha.CooldownCommand
+      usage: /cd remove [player]
+    hexreload:
+      description: Reloads config.yml (values and messages)
+      permission: HexedAlpha.Reload
+      usage: /hexreload
+    getallhexes:
+      description: Gives one fully-forged weapon of every enabled hex
+      permission: HexedAlpha.GetAllHexes
+      usage: /getallhexes [player]
+    hextrust:
+      description: Manage your hex-ability trust list
+      permission: HexedAlpha.Trust
+      usage: /hextrust <add|remove|list> [player]
+    hexadmin:
+      description: Admin management of unique-hex claims and forge counts
+      permission: HexedAlpha.Admin
+      usage: /hexadmin <release <hexid>|claims|setcount <hexid> <count>>
+    hexes:
+      description: Open the Hex Codex - every weapon and what it does
+      permission: HexedAlpha.Codex
+      usage: /hexes
+      # /hexweapons is the same screen under the name people reach for. An alias rather than a second
+      # command, so there is one codex to maintain and it cannot drift from itself.
+      aliases: [hexweapons]
+    hexvfx:
+      description: Admin VFX tooling (demo/budget/dummy)
+      permission: HexedAlpha.Vfx
+      usage: /hexvfx <demo <hexid|all> [ability] | budget | dummy>
+    bottle:
+      description: Bottle your blood into a healing splash potion
+      permission: HexedAlpha.Bottle
+      usage: /bottle
+    hexcrystal:
+      description: Give a hex crystal (admin/testing)
+      permission: HexedAlpha.Admin
+      usage: /hexcrystal <hexId> [amount]
+    hexrecipes:
+      description: Browse the hex crystal recipes
+      usage: /hexrecipes
+    maw:
+      description: Everything the Maw will eat, and what is in it now
+      permission: HexedAlpha.Maw
+      usage: /maw [stomach]
+    pm:
+      description: Step through the Mirrorglass to your home
+      permission: HexedAlpha.PocketMirror
+      usage: /pm
+    pmhome:
+      description: Set, delete or show your Pocket Mirror home
+      permission: HexedAlpha.PocketMirror
+      usage: /pmhome [set|delete]
+      aliases: [home]
+    icecutter:
+      description: Cut Silk Touch into the pickaxe you hold
+      permission: HexedAlpha.IceCutter
+      usage: /icecutter
+    hexforge:
+      description: Inspect and force-complete Mythic Anvil rituals
+      permission: HexedAlpha.Admin
+      usage: /hexforge <finish [all]|list>
+
+permissions:
+  HexedAlpha.Maw:
+    description: Look into the Maw's diet and stomach
+    default: true
+  HexedAlpha.PocketMirror:
+    description: Use the Mirrorglass to travel home
+    default: true
+  # Every command's permission node is declared here. An UNDECLARED node still works for an operator,
+  # because Bukkit falls back to "op" for an unknown permission, but it cannot be listed, inspected or
+  # reliably granted by a permissions plugin, and it will not appear in /help. That is why adding a
+  # hex used to mean its /get<hex>hex command worked for the server owner and silently did not work
+  # for anyone who had been granted the other hex nodes individually.
+  #
+  # HexedAlpha.GetHex is a parent: granting it grants every hex-give command at once.
+  HexedAlpha.GetHex:
+    description: Use every /get<hex>hex command
+    default: op
+    children:
+      HexedAlpha.StrengthHexCommand: true
+      HexedAlpha.IceHexCommand: true
+      HexedAlpha.SculkHexCommand: true
+      HexedAlpha.SpeedHexCommand: true
+      HexedAlpha.CreeperHexCommand: true
+      HexedAlpha.FulminareHexCommand: true
+      HexedAlpha.AltumHexCommand: true
+      HexedAlpha.IncendiumHexCommand: true
+      HexedAlpha.SanguisHexCommand: true
+      HexedAlpha.AraneaHexCommand: true
+      HexedAlpha.LuxHexCommand: true
+      HexedAlpha.GravitasHexCommand: true
+      HexedAlpha.TempusHexCommand: true
+      HexedAlpha.PallorHexCommand: true
+      HexedAlpha.AurumHexCommand: true
+      HexedAlpha.SpeculumHexCommand: true
+      HexedAlpha.VoraxHexCommand: true
+      HexedAlpha.PersonaHexCommand: true
+      HexedAlpha.AuguriumHexCommand: true
+      HexedAlpha.HastaHexCommand: true
+      HexedAlpha.AegisHexCommand: true
+      HexedAlpha.VinculumHexCommand: true
+  HexedAlpha.StrengthHexCommand:
+    description: Receive the Strength Hex
+    default: op
+  HexedAlpha.IceHexCommand:
+    description: Receive the Frost Hex
+    default: op
+  HexedAlpha.SculkHexCommand:
+    description: Receive the Sculk Hex
+    default: op
+  HexedAlpha.SpeedHexCommand:
+    description: Receive the Speed Hex
+    default: op
+  HexedAlpha.CreeperHexCommand:
+    description: Receive the Creeper Hex
+    default: op
+  HexedAlpha.FulminareHexCommand:
+    description: Receive the Fulminare Hex
+    default: op
+  HexedAlpha.AltumHexCommand:
+    description: Receive the Altum Hex
+    default: op
+  HexedAlpha.IncendiumHexCommand:
+    description: Receive the Incendium Hex
+    default: op
+  HexedAlpha.SanguisHexCommand:
+    description: Receive the Sanguis Hex
+    default: op
+  HexedAlpha.AraneaHexCommand:
+    description: Receive the Aranea Hex
+    default: op
+  HexedAlpha.LuxHexCommand:
+    description: Receive the Lux Hex
+    default: op
+  HexedAlpha.GravitasHexCommand:
+    description: Receive the Gravitas Hex
+    default: op
+  HexedAlpha.TempusHexCommand:
+    description: Receive the Tempus Hex
+    default: op
+  HexedAlpha.PallorHexCommand:
+    description: Receive the Pallor Hex
+    default: op
+  HexedAlpha.AurumHexCommand:
+    description: Receive the Aurum Hex
+    default: op
+  HexedAlpha.SpeculumHexCommand:
+    description: Receive the Speculum Hex
+    default: op
+  HexedAlpha.VoraxHexCommand:
+    description: Receive the Vorax Hex
+    default: op
+  HexedAlpha.PersonaHexCommand:
+    description: Receive the Persona Hex
+    default: op
+  HexedAlpha.AuguriumHexCommand:
+    description: Receive the Augurium Hex
+    default: op
+  HexedAlpha.HastaHexCommand:
+    description: Receive the Hasta Hex
+    default: op
+  HexedAlpha.AegisHexCommand:
+    description: Receive the Aegis Hex
+    default: op
+  HexedAlpha.VinculumHexCommand:
+    description: Receive the Vinculum Hex
+    default: op
+  HexedAlpha.Pact:
+    description: Answer and manage a Vinculum pact
+    # TRUE, not op. The partner in a pact does not need a Vinculum sword or any hex at all, so a
+    # command only operators could run would make it impossible to accept an offer.
+    default: true
+  HexedAlpha.DebugCommand:
+    description: HexedAlpha debug tooling
+    default: op
+  HexedAlpha.CooldownCommand:
+    description: Clear ability cooldowns
+    default: op
+  HexedAlpha.Reload:
+    description: Reload the HexedAlpha config
+    default: op
+  HexedAlpha.GetAllHexes:
+    description: Give all forged hex weapons
+    default: op
+  HexedAlpha.Trust:
+    description: Manage your own hex-ability trust list
+    default: true
+  HexedAlpha.Admin:
+    description: Manage unique-hex claims
+    default: op
+  HexedAlpha.Codex:
+    description: Open the Hex Codex
+    default: true
+  HexedAlpha.Vfx:
+    description: Admin VFX tooling
+    default: op
+  HexedAlpha.Bottle:
+    description: Bottle Sanguis blood into a healing potion
+    default: true
+  HexedAlpha.IceCutter:
+    description: Use /icecutter to apply Silk Touch
+    default: true
+

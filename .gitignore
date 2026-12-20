@@ -1,0 +1,34 @@
+# Maven
+target/
+dependency-reduced-pom.xml
+
+# IDEs
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# JVM crash dumps
+hs_err_pid*.log
+replay_pid*.log
+
+# Pre-rewrite source backup, kept locally only
+src_backup_prerewrite/
+src_backup_prerewrite.zip
+
+# Built form of HexedAlphaResourcePack/, which is tracked as its source files
+HexedAlphaResourcePack.zip
+
+# THIRD-PARTY AND PAID ASSETS -- NOT OURS TO REDISTRIBUTE.
+# These are purchased Model Engine packs and plugins kept locally for reference
+# (samus2002 packs, ModelEngine). Publishing them, in a public repo or a private
+# one, would be redistributing somebody else's paid work.
+reference/
+reference-*/
+_ref_*/
+altar_*/
+server-assets/
+
+# OS
+Thumbs.db
+.DS_Store
