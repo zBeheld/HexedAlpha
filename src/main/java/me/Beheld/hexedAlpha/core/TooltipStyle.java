@@ -214,7 +214,10 @@ public final class TooltipStyle {
             if (registry == null) return false;
             Hex hex = registry.hexFor(stack);
             if (hex == null) return false;
-            return apply(stack, hex.id());
+            // Same items, same moments: a weapon forged before its model existed picks it up here.
+            boolean changed = me.Beheld.hexedAlpha.MythicAnvil.HexForge
+                    .refreshItemModel(stack, hex.id());
+            return apply(stack, hex.id()) | changed;
         } catch (Exception ignored) {
             return false;
         }

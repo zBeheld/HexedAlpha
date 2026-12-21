@@ -51,7 +51,8 @@ packs. Keep any pack you build from them restricted to your own server.
 
 ## Models the six new hexes expect (v1.8 wishlist)
 
-Every one of these ships as `""` in `config.yml` and **falls back to the vanilla base item**, so the
+Augurium, Hasta and Vorax have models as of pack v1.9 and are set by default. The rest still ship as
+`""` in `config.yml` and **fall back to the vanilla base item**, so the
 pack is optional and the hexes are fully playable without it. Set the key when the model exists;
 `HexForge.applyItemModel` keeps the vanilla model on a blank or unparseable value.
 

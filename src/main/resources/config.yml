@@ -310,8 +310,8 @@ hexes:
   vorax:                         # The Maw: feed it items and it gains their properties
     enabled: true
     weapon:
-      # Resource pack model reserved: minecraft:vorax. Blank keeps the vanilla axe.
-      item-model: ""
+      # Model from resource pack v1.9. Blank = the vanilla axe.
+      item-model: "minecraft:vorax"
       # Tooltip frame from resource pack v1.8. Blank = the vanilla tooltip.
       tooltip-style: "hexedalpha:vorax"
     abilities:
@@ -597,8 +597,8 @@ hexes:
   augurium:                      # The Omen: blades, public marks, and a fate you share
     enabled: true
     weapon:
-      # Resource pack model reserved: minecraft:the_omen. Blank keeps the vanilla sword.
-      item-model: ""
+      # Model from resource pack v1.9. Blank = the vanilla sword.
+      item-model: "minecraft:the_omen"
       # Tooltip frame from resource pack v1.8.  Border animates. Blank = the vanilla tooltip.
       tooltip-style: "hexedalpha:augurium"
     abilities:
@@ -715,8 +715,8 @@ hexes:
   hasta:                         # The Lance: three moves and a curse
     enabled: true
     weapon:
-      # Resource pack model reserved: minecraft:hasta. Blank keeps the vanilla spear.
-      item-model: ""
+      # Model from resource pack v1.9. Blank = the vanilla spear.
+      item-model: "minecraft:hasta"
       # Tooltip frame from resource pack v1.8. Blank = the vanilla tooltip.
       tooltip-style: "hexedalpha:hasta"
     abilities:

@@ -26,7 +26,7 @@ public final class HexConfig {
      * The shipped config's schema version. Bump this whenever a <b>default value changes</b> (adding
      * a brand-new key needs no bump — an absent key already falls through to the code default).
      */
-    private static final int CONFIG_VERSION = 56;
+    private static final int CONFIG_VERSION = 57;
 
     public HexConfig(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -735,6 +735,14 @@ public final class HexConfig {
             retuned += add(gp + "burdened.sink-velocity", -0.08) ? 1 : 0;
         }
 
+        if (version < 57) {
+            // Resource pack v1.9 ships these three models. The keys were reserved as "" until it
+            // did, and a blank means "vanilla", so an existing file would never show them.
+            retuned += fillBlank("hexes.vorax.weapon.item-model", "minecraft:vorax") ? 1 : 0;
+            retuned += fillBlank("hexes.augurium.weapon.item-model", "minecraft:the_omen") ? 1 : 0;
+            retuned += fillBlank("hexes.hasta.weapon.item-model", "minecraft:hasta") ? 1 : 0;
+        }
+
         cfg.set("config-version", CONFIG_VERSION);
         plugin.saveConfig();
         plugin.getLogger().info("config.yml migrated v" + version + " -> v" + CONFIG_VERSION
@@ -790,6 +798,19 @@ public final class HexConfig {
      */
     private boolean add(String path, Object value) {
         if (cfg.isSet(path)) return false;
+        cfg.set(path, value);
+        return true;
+    }
+
+    /**
+     * Gives a string key that shipped blank its first real default. Anything non-blank is kept.
+     *
+     * @return whether anything was written
+     */
+    private boolean fillBlank(String path, String value) {
+        if (!cfg.isSet(path)) return false;                        // absent: the code default applies
+        String current = cfg.getString(path);
+        if (current != null && !current.isBlank()) return false;   // customised: leave it alone
         cfg.set(path, value);
         return true;
     }

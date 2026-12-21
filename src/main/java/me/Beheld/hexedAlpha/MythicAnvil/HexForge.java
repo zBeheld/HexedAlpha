@@ -101,6 +101,24 @@ public final class HexForge {
         }
     }
 
+    /**
+     * Gives an already-forged weapon its configured model, if it was forged without one.
+     *
+     * <p>The model is baked in when a weapon is forged, so one made while its {@code item-model} was
+     * blank would stay vanilla forever. Only fills a gap: an item that already names a model keeps
+     * it, and a hex with a blank or absent key is left alone.
+     *
+     * @return whether the item was changed
+     */
+    public static boolean refreshItemModel(ItemStack stack, String hexId) {
+        ItemMeta meta = stack.getItemMeta();
+        if (meta == null || meta.hasItemModel()) return false;
+        applyItemModel(meta, hexId, null);
+        if (!meta.hasItemModel()) return false;
+        stack.setItemMeta(meta);
+        return true;
+    }
+
     /** @return the stable hex id of a loose hex item (e.g. {@code "sculk"}), or null if not a hex. */
     public static String hexIdOf(ItemStack item) {
         if (StrengthHexItem.isSHex(item)) return "strength";
